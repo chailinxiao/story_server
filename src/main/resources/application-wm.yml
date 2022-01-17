@@ -4,3 +4,8 @@ spring:
     url: jdbc:mysql://10.3.246.123:3305/user
     username: java
     password: z226java
+
+sms:
+  uni-sms:
+    accessId: kFPRBWQETw33xdu6ikLwcHHGR6PKdRnTYFbcaeDdbQ9s1tNxH
+    accessSecret: SaUJsLZj5SzuvuonxYVk3YDvk7BMpw
