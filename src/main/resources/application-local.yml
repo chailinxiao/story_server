@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://10.3.247.74:3306/laohu_wos
+    username: laohu_test
+    password: 1qaz2wsx3edc
