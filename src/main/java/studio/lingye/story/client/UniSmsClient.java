@@ -8,7 +8,6 @@ import com.apistd.uni.sms.UniSMS;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
 import java.util.Map;
 
 public class UniSmsClient {
@@ -19,24 +18,29 @@ public class UniSmsClient {
 
     private String accessKeySecret;
 
-    UniSmsClient(String accessKeyId, String accessKeySecret) {
+    private String signature;
+
+    public UniSmsClient(String accessKeyId, String accessKeySecret) {
         this.accessKeyId = accessKeyId;
         this.accessKeySecret = accessKeySecret;
+        this.signature = "与记";
         Uni.init(this.accessKeyId, this.accessKeySecret);
     }
 
-    public void send(String mobile) {
-        // 设置自定义参数 (变量短信)
-        Map<String, String> templateData = new HashMap<String, String>();
-        templateData.put("code", "6666");
+    public UniSmsClient(String accessKeyId, String accessKeySecret, String signature) {
+        this.accessKeyId = accessKeyId;
+        this.accessKeySecret = accessKeySecret;
+        this.signature = signature;
+        Uni.init(this.accessKeyId, this.accessKeySecret);
+    }
 
+    public void templateSend(String mobile, String templateId, Map<String, String> templateData) {
         // 构建信息
         UniMessage message = UniSMS.buildMessage()
                 .setTo(mobile)
-                .setSignature("UniSMS")
-                .setTemplateId("pub_verif_login")
+                .setSignature(signature)
+                .setTemplateId(templateId)
                 .setTemplateData(templateData);
-
         // 发送短信
         try {
             UniResponse res = message.send();
@@ -44,8 +48,6 @@ public class UniSmsClient {
         } catch (UniException e) {
             logger.error("send error", e);
         }
-
-
     }
 
 }
