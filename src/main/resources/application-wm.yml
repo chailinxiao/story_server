@@ -4,7 +4,16 @@ spring:
     url: jdbc:mysql://10.3.246.123:3305/user
     username: java
     password: z226java
-
+  redis:
+    host: 10.3.246.187
+    port: 16379
+    password: perfectworld
+    database: 2
+    lettuce:
+      pool:
+        max-active: 8
+        min-idle: 8
+        max-wait: 1000
 sms:
   uni-sms:
     accessId: kFPRBWQETw33xdu6ikLwcHHGR6PKdRnTYFbcaeDdbQ9s1tNxH

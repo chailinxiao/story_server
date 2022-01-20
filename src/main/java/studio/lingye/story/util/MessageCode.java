@@ -1,0 +1,58 @@
+package studio.lingye.story.util;
+
+public enum MessageCode {
+
+    SUCCESS(0, "成功"),
+
+    /**
+     * 大于10000,参数错误
+     */
+    PARAM_VALIDATE_FAILED(10001, "参数错误:{0}"),
+    PARAM_MISSING_FAILED(10002, "参数缺失:{0}"),
+    MAX_UPLOAD_SIZE_Exceeded(10003, "文件超过最大限制:{0}MB"),
+    REQUEST_INVALID(11000, "请求无效"),
+
+    /**
+     * 大于20000,业务错误
+     */
+
+    SERVICE_ERROR(20000, "{0}"),
+    SERVICE_INTERNAL_ERROR(20001, "系统开小差，请稍后再试"),
+
+    /**
+     * 大于90000,系统错误
+     */
+    SYSTEM_INTERNAL_ERROR(90000, "系统繁忙，请稍后再试"),
+
+    /**
+     * HTTP status code + 100000, 如：重定向-100302，页面不存在-100404 等等
+     */
+    HTTP_CODE_BASE(100000, "");
+
+    private int code;
+
+    private String message;
+
+    MessageCode(int code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+
+    public int getCode() {
+        return code;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public static MessageCode getEnum(int code) {
+        for (MessageCode enumItem : MessageCode.values()) {
+            if (enumItem.getCode() == code) {
+                return enumItem;
+            }
+        }
+        return null;
+    }
+
+}

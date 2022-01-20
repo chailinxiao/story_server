@@ -12,6 +12,24 @@ public class Response<T> {
 	
 	private T data ;
 
+	public Response(int code, String msg, T data) {
+		this.code = code;
+		this.msg = msg;
+		this.data = data;
+	}
+
+	public static <T> Response success() {
+		return new Response(MessageCode.SUCCESS.getCode(), MessageCode.SUCCESS.getMessage(), null);
+	}
+
+	public static <T> Response success(T data) {
+		return new Response(MessageCode.SUCCESS.getCode(), MessageCode.SUCCESS.getMessage(), data);
+	}
+
+	public static Response error(MessageCode messageCode) {
+		return new Response(messageCode.getCode(), messageCode.getMessage(), null);
+	}
+
 	public int getCode() {
 		return code;
 	}

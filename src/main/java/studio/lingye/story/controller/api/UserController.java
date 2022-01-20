@@ -1,4 +1,4 @@
-package studio.lingye.story.controller;
+package studio.lingye.story.controller.api;
 
 
 import org.springframework.web.bind.annotation.RequestMapping;
