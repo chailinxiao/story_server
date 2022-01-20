@@ -40,4 +40,9 @@ public class CodeMessageException extends RuntimeException {
         this.code = MessageCode.SERVICE_INTERNAL_ERROR.getCode();
     }
 
+    public CodeMessageException(MessageCode messageCode) {
+        super(messageCode.getMessage());
+        this.code = messageCode.getCode();
+    }
+
 }

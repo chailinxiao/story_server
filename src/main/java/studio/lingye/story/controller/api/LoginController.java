@@ -5,7 +5,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import studio.lingye.story.util.Response;
+import studio.lingye.story.util.ResponseResult;
 
 @RestController
 @RequestMapping("api")
@@ -20,8 +20,8 @@ public class LoginController {
      * @return
      */
     @PostMapping("login/sms")
-    public Response<Void> loginSms(String mobile) {
-        return Response.success();
+    public ResponseResult<Void> loginSms(String mobile) {
+        return ResponseResult.success();
     }
 
     /**
@@ -31,8 +31,8 @@ public class LoginController {
      * @return
      */
     @PostMapping("login")
-    public Response<Void> login(String mobile, String code) {
-        return Response.success();
+    public ResponseResult<Void> login(String mobile, String code) {
+        return ResponseResult.success();
     }
 
     /**
@@ -42,9 +42,9 @@ public class LoginController {
      * @return
      */
     @PostMapping("loginByPwd")
-    public Response<Void> loginByPwd(String mobile, String password) {
+    public ResponseResult<Void> loginByPwd(String mobile, String password) {
         stringRedisTemplate.opsForValue().set("mobile", mobile);
-        return Response.success();
+        return ResponseResult.success();
     }
 
     /**
@@ -53,8 +53,8 @@ public class LoginController {
      * @return
      */
     @PostMapping("forget/sms")
-    public Response<Void> forgetSms(String mobile) {
-        return Response.success();
+    public ResponseResult<Void> forgetSms(String mobile) {
+        return ResponseResult.success();
     }
 
     /**
@@ -65,8 +65,8 @@ public class LoginController {
      * @return
      */
     @PostMapping("forget")
-    public Response<Void> forget(String mobile, String code, String password) {
-        return Response.success();
+    public ResponseResult<Void> forget(String mobile, String code, String password) {
+        return ResponseResult.success();
     }
 
 }
