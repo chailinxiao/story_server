@@ -19,6 +19,8 @@ public enum MessageCode {
     SERVICE_ERROR(20000, "{0}"),
     SERVICE_INTERNAL_ERROR(20001, "系统开小差，请稍后再试"),
 
+    THIRD_SMS_ERROR(30000, "短信服务错误：{0}"),
+
     /**
      * 大于90000,系统错误
      */

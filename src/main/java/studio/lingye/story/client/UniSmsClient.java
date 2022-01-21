@@ -7,6 +7,8 @@ import com.apistd.uni.sms.UniMessage;
 import com.apistd.uni.sms.UniSMS;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import studio.lingye.story.exception.CodeMessageException;
+import studio.lingye.story.util.MessageCode;
 
 import java.util.Map;
 
@@ -39,6 +41,7 @@ public class UniSmsClient {
             logger.info("send response : {}", res);
         } catch (UniException e) {
             logger.error("send error", e);
+            throw new CodeMessageException(MessageCode.THIRD_SMS_ERROR);
         }
     }
 
