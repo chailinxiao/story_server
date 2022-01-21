@@ -1,25 +1,38 @@
 package studio.lingye.story.controller.api;
 
+import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.annotation.SkipToken;
 import studio.lingye.story.constant.UniSmsConstant;
+import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.manager.SmsManager;
+import studio.lingye.story.manager.TokenManager;
+import studio.lingye.story.model.po.User;
+import studio.lingye.story.model.response.LoginResponse;
+import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
+
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("api")
 public class LoginController {
 
     @Autowired
-    private StringRedisTemplate stringRedisTemplate;
+    private SmsManager smsManager;
 
     @Autowired
-    private SmsManager smsManager;
+    private TokenManager tokenManager;
+
+    @Autowired
+    private IUserService userService;
+
+    @Autowired
+    private UserConverter userConverter;
 
     /**
      * 发送登录短信验证码
@@ -45,8 +58,20 @@ public class LoginController {
         if (!b) {
             return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
         }
-        // TODO 用户注册或登录
-        return ResponseResult.success();
+        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        if (one == null) {
+            one = new User();
+            one.setUserMobile(mobile);
+            one.setUserCreateTime(LocalDateTime.now());
+            one.setUserUpdateTime(LocalDateTime.now());
+            userService.save(one);
+        }
+        String generate = tokenManager.generate(one.getUserId());
+        LoginResponse response = new LoginResponse();
+        response.setToken(generate);
+        response.setUserId(one.getUserId());
+        response.setUser(userConverter.userPo2Response(one));
+        return ResponseResult.success(response);
     }
 
     /**
@@ -57,8 +82,19 @@ public class LoginController {
      */
     @PostMapping("loginByPwd")
     public ResponseResult<Void> loginByPwd(String mobile, String password) {
-        stringRedisTemplate.opsForValue().set("mobile", mobile);
-        return ResponseResult.success();
+        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        if (one == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        if (!DigestUtils.md5(password).equals(one.getUserPasswd())) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_PASSWD_ERROR);
+        }
+        String generate = tokenManager.generate(one.getUserId());
+        LoginResponse response = new LoginResponse();
+        response.setToken(generate);
+        response.setUserId(one.getUserId());
+        response.setUser(userConverter.userPo2Response(one));
+        return ResponseResult.success(response);
     }
 
     /**
@@ -68,6 +104,10 @@ public class LoginController {
      */
     @PostMapping("forget/sms")
     public ResponseResult<Void> forgetSms(String mobile) {
+        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        if (one == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
         smsManager.sendVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile);
         return ResponseResult.success();
     }
@@ -81,10 +121,18 @@ public class LoginController {
      */
     @PostMapping("forget")
     public ResponseResult<Void> forget(String mobile, String code, String password) {
+        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        if (one == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
         boolean b = smsManager.checkVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile, code);
         if (!b) {
             return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
         }
+        userService.lambdaUpdate()
+                .set(User::getUserPasswd, DigestUtils.md5(password))
+                .eq(User::getUserId, one.getUserId())
+                .update();
         return ResponseResult.success();
     }
 
