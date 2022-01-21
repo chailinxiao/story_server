@@ -23,14 +23,6 @@ public class UniSmsClient {
     public UniSmsClient(String accessKeyId, String accessKeySecret) {
         this.accessKeyId = accessKeyId;
         this.accessKeySecret = accessKeySecret;
-        this.signature = "与记";
-        Uni.init(this.accessKeyId, this.accessKeySecret);
-    }
-
-    public UniSmsClient(String accessKeyId, String accessKeySecret, String signature) {
-        this.accessKeyId = accessKeyId;
-        this.accessKeySecret = accessKeySecret;
-        this.signature = signature;
         Uni.init(this.accessKeyId, this.accessKeySecret);
     }
 
@@ -50,4 +42,11 @@ public class UniSmsClient {
         }
     }
 
+    public String getSignature() {
+        return signature;
+    }
+
+    public void setSignature(String signature) {
+        this.signature = signature;
+    }
 }

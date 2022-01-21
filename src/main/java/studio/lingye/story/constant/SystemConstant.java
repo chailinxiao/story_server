@@ -4,4 +4,6 @@ public interface SystemConstant {
 
     String PARAMS_TOKEN = "token";
 
+    String SMS_SIGNATURE = "与记";
+
 }

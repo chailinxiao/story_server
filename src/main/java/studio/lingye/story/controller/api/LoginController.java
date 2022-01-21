@@ -5,6 +5,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import studio.lingye.story.annotation.SkipToken;
+import studio.lingye.story.constant.UniSmsConstant;
+import studio.lingye.story.manager.SmsManager;
 import studio.lingye.story.util.ResponseResult;
 
 @RestController
@@ -14,13 +17,18 @@ public class LoginController {
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
 
+    @Autowired
+    private SmsManager smsManager;
+
     /**
      * 发送登录短信验证码
      * @param mobile
      * @return
      */
-    @PostMapping("login/sms")
+    @PostMapping("/login/sms")
+    @SkipToken
     public ResponseResult<Void> loginSms(String mobile) {
+        smsManager.sendVerifySms(UniSmsConstant.LOGIN_TEMPLATE_ID, mobile);
         return ResponseResult.success();
     }
 

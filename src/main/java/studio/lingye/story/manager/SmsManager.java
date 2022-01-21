@@ -17,12 +17,12 @@ public class SmsManager {
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
 
-    public void sendLoginSms(String mobile) {
+    public void sendVerifySms(String templateId, String mobile) {
         String code = "1234";
 
         Map<String, String> templateData = new HashMap<>();
         templateData.put("code", code);
-        uniSmsClient.templateSend(mobile,"pub_verif_login", templateData);
+        uniSmsClient.templateSend(mobile, templateId, templateData);
 
     }
 

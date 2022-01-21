@@ -3,7 +3,7 @@ server:
 
 spring:
   profiles:
-    active: @activatedProperties@
+    active: wm
 
 mybatis-plus:
   configuration:
