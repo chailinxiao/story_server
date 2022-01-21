@@ -28,7 +28,7 @@ public class UniSmsClient {
         Uni.init(this.accessKeyId, this.accessKeySecret);
     }
 
-    public void templateSend(String mobile, String templateId, Map<String, String> templateData) {
+    public UniResponse templateSend(String mobile, String templateId, Map<String, String> templateData) {
         // 构建信息
         UniMessage message = UniSMS.buildMessage()
                 .setTo(mobile)
@@ -39,6 +39,7 @@ public class UniSmsClient {
         try {
             UniResponse res = message.send();
             logger.info("send response : {}", res);
+            return res;
         } catch (UniException e) {
             logger.error("send error", e);
             throw new CodeMessageException(MessageCode.THIRD_SMS_ERROR);

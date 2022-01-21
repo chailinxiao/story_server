@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.annotation.SkipToken;
 import studio.lingye.story.constant.UniSmsConstant;
 import studio.lingye.story.manager.SmsManager;
+import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
 @RestController
@@ -40,6 +41,11 @@ public class LoginController {
      */
     @PostMapping("login")
     public ResponseResult<Void> login(String mobile, String code) {
+        boolean b = smsManager.checkVerifySms(UniSmsConstant.LOGIN_TEMPLATE_ID, mobile, code);
+        if (!b) {
+            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
+        }
+        // TODO 用户注册或登录
         return ResponseResult.success();
     }
 
@@ -62,6 +68,7 @@ public class LoginController {
      */
     @PostMapping("forget/sms")
     public ResponseResult<Void> forgetSms(String mobile) {
+        smsManager.sendVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile);
         return ResponseResult.success();
     }
 
@@ -74,6 +81,10 @@ public class LoginController {
      */
     @PostMapping("forget")
     public ResponseResult<Void> forget(String mobile, String code, String password) {
+        boolean b = smsManager.checkVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile, code);
+        if (!b) {
+            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
+        }
         return ResponseResult.success();
     }
 

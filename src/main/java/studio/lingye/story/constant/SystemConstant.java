@@ -6,4 +6,6 @@ public interface SystemConstant {
 
     String SMS_SIGNATURE = "与记";
 
+    String REDIS_DELIMITER = ":";
+
 }

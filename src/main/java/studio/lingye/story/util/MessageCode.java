@@ -20,6 +20,8 @@ public enum MessageCode {
     SERVICE_INTERNAL_ERROR(20001, "系统开小差，请稍后再试"),
 
     THIRD_SMS_ERROR(30000, "短信服务错误：{0}"),
+    THIRD_SMS_FREQUENCY(30001, "短信发送次数超过限制"),
+    THIRD_SMS_CODE(30002, "短信验证码错误"),
 
     /**
      * 大于90000,系统错误
