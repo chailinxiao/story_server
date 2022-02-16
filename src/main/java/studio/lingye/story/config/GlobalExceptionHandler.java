@@ -1,5 +1,7 @@
 package studio.lingye.story.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -13,6 +15,9 @@ import studio.lingye.story.util.ResponseResult;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     /**
      * 业务异常
      * @param e
@@ -34,7 +39,7 @@ public class GlobalExceptionHandler {
     @ResponseBody
     public ResponseResult exceptionHandler(MaxUploadSizeExceededException e){
         long size = ((MaxUploadSizeExceededException) e).getMaxUploadSize() / 1048576L;
-        ResponseResult ret = ResponseResult.error(MessageCode.MAX_UPLOAD_SIZE_Exceeded, size);
+        ResponseResult ret = ResponseResult.error(MessageCode.MAX_UPLOAD_SIZE_EXCEEDED, size);
         return ret;
     }
 
@@ -106,6 +111,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = Exception.class)
     @ResponseBody
     public ResponseResult exceptionHandler(Exception e){
+        logger.error("", e);
         ResponseResult ret = ResponseResult.error(MessageCode.SYSTEM_INTERNAL_ERROR);
         return ret;
     }

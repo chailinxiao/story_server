@@ -37,7 +37,7 @@ public class User extends Model {
     /**
      * 用户密码
      */
-    private String userPasswd;
+    private String userPassword;
 
     /**
      * 用户昵称

@@ -53,6 +53,7 @@ public class LoginController {
      * @return
      */
     @PostMapping("login")
+    @SkipToken
     public ResponseResult<Void> login(String mobile, String code) {
         boolean b = smsManager.checkVerifySms(UniSmsConstant.LOGIN_TEMPLATE_ID, mobile, code);
         if (!b) {
@@ -86,8 +87,8 @@ public class LoginController {
         if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }
-        if (!DigestUtils.md5(password).equals(one.getUserPasswd())) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_PASSWD_ERROR);
+        if (!DigestUtils.md5Hex(password).equals(one.getUserPassword())) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_PASSWORD_ERROR);
         }
         String generate = tokenManager.generate(one.getUserId());
         LoginResponse response = new LoginResponse();
@@ -103,6 +104,7 @@ public class LoginController {
      * @return
      */
     @PostMapping("forget/sms")
+    @SkipToken
     public ResponseResult<Void> forgetSms(String mobile) {
         User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
         if (one == null) {
@@ -120,6 +122,7 @@ public class LoginController {
      * @return
      */
     @PostMapping("forget")
+    @SkipToken
     public ResponseResult<Void> forget(String mobile, String code, String password) {
         User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
         if (one == null) {
@@ -130,7 +133,7 @@ public class LoginController {
             return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
         }
         userService.lambdaUpdate()
-                .set(User::getUserPasswd, DigestUtils.md5(password))
+                .set(User::getUserPassword, DigestUtils.md5Hex(password))
                 .eq(User::getUserId, one.getUserId())
                 .update();
         return ResponseResult.success();

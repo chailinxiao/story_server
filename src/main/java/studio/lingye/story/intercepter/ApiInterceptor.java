@@ -61,7 +61,7 @@ public class ApiInterceptor implements HandlerInterceptor {
             if (!b ) {
                 String token = request.getParameter(SystemConstant.PARAMS_TOKEN);
                 if (StringUtils.isBlank(token) ) {
-                    throw new CodeMessageException(MessageCode.PARAM_MISSING_FAILED);
+                    throw new CodeMessageException(MessageCode.PARAM_MISSING_FAILED, "token");
                 }
                 // TODO check token
             }

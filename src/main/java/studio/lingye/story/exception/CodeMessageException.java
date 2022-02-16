@@ -2,6 +2,8 @@ package studio.lingye.story.exception;
 
 import studio.lingye.story.util.MessageCode;
 
+import java.text.MessageFormat;
+
 /**
  * @author "Jiance Qin"
  * @date 2014年8月7日
@@ -42,6 +44,11 @@ public class CodeMessageException extends RuntimeException {
 
     public CodeMessageException(MessageCode messageCode) {
         super(messageCode.getMessage());
+        this.code = messageCode.getCode();
+    }
+
+    public CodeMessageException(MessageCode messageCode, Object... args) {
+        super(MessageFormat.format(messageCode.getMessage(), args));
         this.code = messageCode.getCode();
     }
 

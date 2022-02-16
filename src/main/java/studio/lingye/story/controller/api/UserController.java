@@ -1,9 +1,20 @@
 package studio.lingye.story.controller.api;
 
-
+import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
+import studio.lingye.story.model.po.User;
+import studio.lingye.story.model.request.SetPasswordRequest;
+import studio.lingye.story.model.request.UpdateUserInfoRequest;
+import studio.lingye.story.service.IUserService;
+import studio.lingye.story.util.MessageCode;
+import studio.lingye.story.util.ResponseResult;
+
+import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -17,6 +28,58 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("api/user")
 public class UserController {
 
+    @Autowired
+    private IUserService userService;
 
+    /**
+     * 设置密码
+     * @param request
+     * @return
+     */
+    @PostMapping("setPassword")
+    public ResponseResult<Void> setPassword(SetPasswordRequest request) {
+        User user = userService.getById(request.getUserId());
+        if (user == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        boolean update = userService.lambdaUpdate()
+                .set(User::getUserPassword, DigestUtils.md5Hex(request.getPassword()))
+                .eq(User::getUserId, request.getUserId())
+                .update();
+        if (!update) {
+            return ResponseResult.error(MessageCode.SERVICE_ERROR);
+        }
+        return ResponseResult.success();
+    }
+
+    /**
+     *
+     * @param request
+     * @return
+     */
+    @PostMapping("update")
+    public ResponseResult<Void> update(UpdateUserInfoRequest request) {
+        User user = userService.getById(request.getUserId());
+        if (user == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        User forUpdate = new User();
+        forUpdate.setUserId(user.getUserId());
+        forUpdate.setUserUpdateTime(LocalDateTime.now());
+        if (request.getUserSex() != null) {
+            forUpdate.setUserSex(request.getUserSex());
+        }
+        if (StringUtils.isNotBlank(request.getUserName())) {
+            forUpdate.setUserName(request.getUserName());
+        }
+        if (StringUtils.isNotBlank(request.getUserAvatar())) {
+            forUpdate.setUserAvatar(request.getUserAvatar());
+        }
+        boolean update = userService.updateById(forUpdate);
+        if (!update) {
+            return ResponseResult.error(MessageCode.SERVICE_ERROR);
+        }
+        return ResponseResult.success();
+    }
 
 }

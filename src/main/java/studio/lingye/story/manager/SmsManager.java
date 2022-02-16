@@ -2,6 +2,8 @@ package studio.lingye.story.manager;
 
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,8 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class SmsManager {
 
+    private static final Logger logger = LoggerFactory.getLogger(SmsManager.class);
+
     @Autowired
     private UniSmsClient uniSmsClient;
 
@@ -34,9 +38,9 @@ public class SmsManager {
         this.checkFrequency(templateId, mobile);
         String code = RandomStringUtils.randomNumeric(6);
         // 发送短信
-        Map<String, String> templateData = new HashMap<>();
-        templateData.put("code", code);
-        uniSmsClient.templateSend(mobile, templateId, templateData);
+//        Map<String, String> templateData = new HashMap<>();
+//        templateData.put("code", code);
+//        uniSmsClient.templateSend(mobile, templateId, templateData);
         // 记录key
         String codeKey = SmsCacheConstant.getCodeKey(templateId, code);
         stringRedisTemplate.opsForValue().set(codeKey, mobile, SmsCacheConstant.CODE_EXPIRED, TimeUnit.SECONDS);

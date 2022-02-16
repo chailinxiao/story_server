@@ -9,7 +9,7 @@ public enum MessageCode {
      */
     PARAM_VALIDATE_FAILED(10001, "参数错误:{0}"),
     PARAM_MISSING_FAILED(10002, "参数缺失:{0}"),
-    MAX_UPLOAD_SIZE_Exceeded(10003, "文件超过最大限制:{0}MB"),
+    MAX_UPLOAD_SIZE_EXCEEDED(10003, "文件超过最大限制:{0}MB"),
     REQUEST_INVALID(11000, "请求无效"),
 
     /**
@@ -20,11 +20,13 @@ public enum MessageCode {
     SERVICE_INTERNAL_ERROR(20001, "系统开小差，请稍后再试"),
 
     SERVICE_USER_NOT_FOUND(21001, "用户不存在"),
-    SERVICE_USER_PASSWD_ERROR(21002, "用户名密码错误"),
+    SERVICE_USER_PASSWORD_ERROR(21002, "用户名密码错误"),
 
     THIRD_SMS_ERROR(30000, "短信服务错误：{0}"),
     THIRD_SMS_FREQUENCY(30001, "短信发送次数超过限制"),
     THIRD_SMS_CODE(30002, "短信验证码错误"),
+
+    SERVICE_NOTE_NOT_FOUND(40001, "笔记不存在"),
 
     /**
      * 大于90000,系统错误
