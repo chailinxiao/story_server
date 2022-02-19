@@ -1,6 +1,15 @@
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://10.3.247.74:3306/laohu_wos
-    username: laohu_test
-    password: 1qaz2wsx3edc
+    url: jdbc:mysql://bj-cdb-4x2cn15w.sql.tencentcdb.com:61848/lingye_story
+    username: root
+    password: aD6nSMIcDKD
+  redis:
+    password: dafang888
+    host: 49.232.138.99
+    port: 6379
+sms:
+  uni:
+    accessId: kFPRBWQETw33xdu6ikLwcHHGR6PKdRnTYFbcaeDdbQ9s1tNxH
+    accessSecret: SaUJsLZj5SzuvuonxYVk3YDvk7BMpw
+    signature: 柴林枭测试
