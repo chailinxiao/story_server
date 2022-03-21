@@ -1,4 +1,4 @@
-package studio.lingye.story.client;
+package studio.lingye.story.client.sms;
 
 import com.apistd.uni.Uni;
 import com.apistd.uni.UniException;

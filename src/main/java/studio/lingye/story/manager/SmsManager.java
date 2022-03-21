@@ -7,15 +7,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
-import studio.lingye.story.client.UniSmsClient;
+import studio.lingye.story.client.sms.UniSmsClient;
 import studio.lingye.story.constant.cache.SmsCacheConstant;
 import studio.lingye.story.exception.CodeMessageException;
 import studio.lingye.story.util.MessageCode;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Service

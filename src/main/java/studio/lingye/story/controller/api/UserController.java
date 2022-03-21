@@ -3,11 +3,14 @@ package studio.lingye.story.controller.api;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
+import studio.lingye.story.manager.TokenManager;
 import studio.lingye.story.model.po.User;
+import studio.lingye.story.model.request.BaseRequest;
 import studio.lingye.story.model.request.SetPasswordRequest;
 import studio.lingye.story.model.request.UpdateUserInfoRequest;
 import studio.lingye.story.service.IUserService;
@@ -30,6 +33,9 @@ public class UserController {
 
     @Autowired
     private IUserService userService;
+
+    @Autowired
+    private TokenManager tokenManager;
 
     /**
      * 设置密码
@@ -80,6 +86,15 @@ public class UserController {
             return ResponseResult.error(MessageCode.SERVICE_ERROR);
         }
         return ResponseResult.success();
+    }
+
+    @GetMapping("detail")
+    public ResponseResult<User> detail(BaseRequest request) {
+        User user = userService.getById(request.getUserId());
+        if (user == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        return ResponseResult.success(user);
     }
 
 }

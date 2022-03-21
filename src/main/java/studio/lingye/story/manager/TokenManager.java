@@ -22,7 +22,7 @@ public class TokenManager {
         return token;
     }
 
-    private boolean checkToken(String token, Long userId) {
+    public boolean checkToken(String token, String userId) {
         String tokenKey = TokenCacheConstant.getTokenKey(token);
         String tokenRemote = stringRedisTemplate.opsForValue().get(tokenKey);
         if (StringUtils.isNotBlank(tokenRemote) && tokenRemote.equals(userId)) {

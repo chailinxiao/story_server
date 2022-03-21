@@ -82,6 +82,7 @@ public class LoginController {
      * @return
      */
     @PostMapping("loginByPwd")
+    @SkipToken
     public ResponseResult<Void> loginByPwd(String mobile, String password) {
         User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
         if (one == null) {
