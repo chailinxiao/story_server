@@ -3,6 +3,8 @@ package studio.lingye.story.service;
 import studio.lingye.story.model.po.Story;
 import com.baomidou.mybatisplus.extension.service.IService;
 
+import java.util.List;
+
 /**
  * <p>
  * 故事信息表 服务类
@@ -12,5 +14,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2022-03-20
  */
 public interface IStoryService extends IService<Story> {
+
+    boolean create(Story story);
+
+    boolean join(Long userId, Long storyId);
+
+    boolean quit(Long userId, Long storyId);
+
+    boolean addPhoto(Long userId, Long storyId, List<String> photos);
 
 }

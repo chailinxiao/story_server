@@ -33,7 +33,7 @@ public class StoryPhoto extends Model {
 
     private Long spUserId;
 
-    private Long spUrl;
+    private String spUrl;
 
     /**
      * 创建时间

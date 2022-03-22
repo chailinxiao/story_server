@@ -6,13 +6,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
-import studio.lingye.story.annotation.SkipToken;
 import studio.lingye.story.model.po.Note;
-import studio.lingye.story.model.po.User;
-import studio.lingye.story.model.request.NoteListRequest;
+import studio.lingye.story.model.request.ListNoteRequest;
 import studio.lingye.story.model.request.RemoveNoteRequest;
 import studio.lingye.story.model.request.SaveNoteRequest;
-import studio.lingye.story.model.request.SetPasswordRequest;
 import studio.lingye.story.service.INoteService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
@@ -36,7 +33,7 @@ public class NoteController {
     private INoteService noteService;
 
     @PostMapping("list")
-    public ResponseResult list(NoteListRequest request) {
+    public ResponseResult list(ListNoteRequest request) {
         List<Note> list = noteService.lambdaQuery()
                 .eq(Note::getNoteUserId, request.getUserId())
                 .list();

@@ -43,10 +43,17 @@ public class GeneratorCodeConfig {
 
         // 数据源配置
         DataSourceConfig dsc = new DataSourceConfig();
-        dsc.setUrl("jdbc:mysql://bj-cdb-4x2cn15w.sql.tencentcdb.com:61848/lingye_story");
+
+//        dsc.setUrl("jdbc:mysql://bj-cdb-4x2cn15w.sql.tencentcdb.com:61848/lingye_story");
+//        dsc.setDriverName("com.mysql.cj.jdbc.Driver");
+//        dsc.setUsername("root");
+//        dsc.setPassword("aD6nSMIcDKD");
+
+        dsc.setUrl("jdbc:mysql://10.3.246.123:3305/ccc");
         dsc.setDriverName("com.mysql.cj.jdbc.Driver");
-        dsc.setUsername("root");
-        dsc.setPassword("aD6nSMIcDKD");
+        dsc.setUsername("java");
+        dsc.setPassword("z226java");
+
         mpg.setDataSource(dsc);
 
         // 包配置

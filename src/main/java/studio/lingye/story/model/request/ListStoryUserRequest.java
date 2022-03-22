@@ -1,6 +1,6 @@
 package studio.lingye.story.model.request;
 
-public class RemoveStoryRequest extends BaseRequest {
+public class ListStoryUserRequest extends BaseRequest {
 
     private Long storyId;
 
@@ -11,4 +11,5 @@ public class RemoveStoryRequest extends BaseRequest {
     public void setStoryId(Long storyId) {
         this.storyId = storyId;
     }
+
 }
