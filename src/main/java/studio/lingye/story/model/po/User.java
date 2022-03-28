@@ -55,6 +55,11 @@ public class User extends Model {
     private String userAvatar;
 
     /**
+     * 用户简介
+     */
+    private String userBrief;
+
+    /**
      * 创建时间
      */
     private LocalDateTime userCreateTime;

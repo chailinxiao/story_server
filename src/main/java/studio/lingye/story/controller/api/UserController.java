@@ -81,6 +81,9 @@ public class UserController {
         if (StringUtils.isNotBlank(request.getUserAvatar())) {
             forUpdate.setUserAvatar(request.getUserAvatar());
         }
+        if (StringUtils.isNotBlank(request.getUserBrief())) {
+            forUpdate.setUserBrief(request.getUserBrief());
+        }
         boolean update = userService.updateById(forUpdate);
         if (!update) {
             return ResponseResult.error(MessageCode.SERVICE_ERROR);

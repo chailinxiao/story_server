@@ -1,5 +1,8 @@
 package studio.lingye.story.model.request;
 
+import lombok.Data;
+
+@Data
 public class UpdateUserInfoRequest extends BaseRequest {
 
     /**
@@ -17,27 +20,6 @@ public class UpdateUserInfoRequest extends BaseRequest {
      */
     private String userAvatar;
 
-    public String getUserName() {
-        return userName;
-    }
+    private String userBrief;
 
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    public Integer getUserSex() {
-        return userSex;
-    }
-
-    public void setUserSex(Integer userSex) {
-        this.userSex = userSex;
-    }
-
-    public String getUserAvatar() {
-        return userAvatar;
-    }
-
-    public void setUserAvatar(String userAvatar) {
-        this.userAvatar = userAvatar;
-    }
 }
