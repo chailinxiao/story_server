@@ -11,6 +11,15 @@ create table user (
     constraint uni_idx_mobile unique (user_mobile)
 ) comment '用户信息表' charset=utf8mb4;
 
+create table feedback (
+    fb_id bigint not null primary key auto_increment comment '反馈ID',
+    fb_user_id bigint not null comment '用户ID',
+    fb_type tinyint not null default 0 comment '反馈类型',
+    fb_content text not null comment '反馈内容',
+    fb_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
+    fb_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
+)comment '用户反馈表' charset=utf8mb4;
+
 create table note (
     note_id bigint not null primary key auto_increment comment '笔记ID',
     note_user_id bigint not null comment '用户ID',
