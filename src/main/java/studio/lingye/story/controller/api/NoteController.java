@@ -1,13 +1,17 @@
 package studio.lingye.story.controller.api;
 
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
+import studio.lingye.story.converter.NoteConverter;
 import studio.lingye.story.model.po.Note;
-import studio.lingye.story.model.request.ListNoteRequest;
+import studio.lingye.story.model.request.PageMoreNoteRequest;
+import studio.lingye.story.model.request.RefreshMoreNoteRequest;
 import studio.lingye.story.model.request.RemoveNoteRequest;
 import studio.lingye.story.model.request.SaveNoteRequest;
 import studio.lingye.story.service.INoteService;
@@ -32,22 +36,36 @@ public class NoteController {
     @Autowired
     private INoteService noteService;
 
-    @PostMapping("list")
-    public ResponseResult list(ListNoteRequest request) {
+    @Autowired
+    private NoteConverter noteConverter;
+
+    @PostMapping("refreshMore")
+    public ResponseResult refreshMore(RefreshMoreNoteRequest request) {
         List<Note> list = noteService.lambdaQuery()
                 .eq(Note::getNoteUserId, request.getUserId())
+                .gt(Note::getNoteId, request.getFirstId())
+                .orderByDesc(Note::getNoteId)
                 .list();
+        return ResponseResult.success(list);
+    }
+
+    @PostMapping("pageMore")
+    public ResponseResult pageMore(PageMoreNoteRequest request) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("note_user_id", request.getUserId());
+        if (request.getLastId() > 0) {
+            queryWrapper.lt("note_id", request.getLastId());
+        }
+        queryWrapper.orderByDesc("note_id");
+        queryWrapper.last("limit " + request.getPageSize());
+        List list = noteService.list(queryWrapper);
         return ResponseResult.success(list);
     }
 
     @PostMapping("save")
     public ResponseResult save(SaveNoteRequest request) {
-        Note note = new Note();
-        note.setNoteUserId(request.getUserId());
-        note.setNoteContent(request.getContent());
-        note.setNoteCreateTime(LocalDateTime.now());
-        note.setNoteUpdateTime(LocalDateTime.now());
-        noteService.save(note);
+        Note note = noteConverter.saveRequest2po(request);
+        noteService.saveOrUpdate(note);
         return ResponseResult.success();
     }
 

@@ -1,14 +1,12 @@
 package studio.lingye.story.model.request;
 
+import lombok.Data;
+
+@Data
 public class SaveNoteRequest extends BaseRequest {
+
+    private Long id;
 
     private String content;
 
-    public String getContent() {
-        return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
 }
