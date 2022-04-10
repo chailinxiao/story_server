@@ -39,6 +39,54 @@ public class LoginController {
      * @param mobile
      * @return
      */
+    @PostMapping("/register/sms")
+    @SkipToken
+    public ResponseResult<Void> registerSms(String mobile) {
+        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        if (one != null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
+        }
+        smsManager.sendVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile);
+        return ResponseResult.success();
+    }
+
+    /**
+     * 短信验证码登录
+     * @param mobile
+     * @param code
+     * @return
+     */
+    @PostMapping("register")
+    @SkipToken
+    public ResponseResult<Void> register(String mobile, String code) {
+        boolean b = smsManager.checkVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile, code);
+        if (!b) {
+            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
+        }
+        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        if (one != null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
+        }
+
+        one = new User();
+        one.setUserMobile(mobile);
+        one.setUserCreateTime(LocalDateTime.now());
+        one.setUserUpdateTime(LocalDateTime.now());
+        userService.save(one);
+
+        String generate = tokenManager.generate(one.getUserId());
+        LoginResponse response = new LoginResponse();
+        response.setToken(generate);
+        response.setUserId(one.getUserId());
+        response.setUser(userConverter.userPo2Response(one));
+        return ResponseResult.success(response);
+    }
+
+    /**
+     * 发送登录短信验证码
+     * @param mobile
+     * @return
+     */
     @PostMapping("/login/sms")
     @SkipToken
     public ResponseResult<Void> loginSms(String mobile) {
@@ -119,12 +167,11 @@ public class LoginController {
      * 忘记密码
      * @param mobile
      * @param code
-     * @param password
      * @return
      */
-    @PostMapping("forget")
+    @PostMapping("forget/check")
     @SkipToken
-    public ResponseResult<Void> forget(String mobile, String code, String password) {
+    public ResponseResult<Void> forgetCheck(String mobile, String code) {
         User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
         if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
@@ -132,6 +179,22 @@ public class LoginController {
         boolean b = smsManager.checkVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile, code);
         if (!b) {
             return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
+        }
+        return ResponseResult.success();
+    }
+
+    /**
+     * 忘记密码
+     * @param mobile
+     * @param password
+     * @return
+     */
+    @PostMapping("forget")
+    @SkipToken
+    public ResponseResult<Void> forget(String mobile, String password) {
+        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        if (one == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }
         userService.lambdaUpdate()
                 .set(User::getUserPassword, DigestUtils.md5Hex(password))

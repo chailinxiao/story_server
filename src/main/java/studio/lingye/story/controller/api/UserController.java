@@ -8,9 +8,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
+import studio.lingye.story.annotation.SkipToken;
+import studio.lingye.story.constant.UniSmsConstant;
+import studio.lingye.story.manager.SmsManager;
 import studio.lingye.story.manager.TokenManager;
 import studio.lingye.story.model.po.User;
 import studio.lingye.story.model.request.BaseRequest;
+import studio.lingye.story.model.request.ChangeMobileRequest;
 import studio.lingye.story.model.request.SetPasswordRequest;
 import studio.lingye.story.model.request.UpdateUserInfoRequest;
 import studio.lingye.story.service.IUserService;
@@ -35,7 +39,7 @@ public class UserController {
     private IUserService userService;
 
     @Autowired
-    private TokenManager tokenManager;
+    private SmsManager smsManager;
 
     /**
      * 设置密码
@@ -50,6 +54,42 @@ public class UserController {
         }
         boolean update = userService.lambdaUpdate()
                 .set(User::getUserPassword, DigestUtils.md5Hex(request.getPassword()))
+                .eq(User::getUserId, request.getUserId())
+                .update();
+        if (!update) {
+            return ResponseResult.error(MessageCode.SERVICE_ERROR);
+        }
+        return ResponseResult.success();
+    }
+
+    @PostMapping("/changeMobile/sms")
+    @SkipToken
+    public ResponseResult<Void> registerSms(String mobile) {
+        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        if (one != null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
+        }
+        smsManager.sendVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile);
+        return ResponseResult.success();
+    }
+
+    /**
+     * 更改手机号
+     * @param request
+     * @return
+     */
+    @PostMapping("changeMobile")
+    public ResponseResult<Void> changeMobile(ChangeMobileRequest request) {
+        boolean b = smsManager.checkVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, request.getMobile(), request.getCode());
+        if (!b) {
+            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
+        }
+        User user = userService.getById(request.getUserId());
+        if (user == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        boolean update = userService.lambdaUpdate()
+                .set(User::getUserMobile, request.getMobile())
                 .eq(User::getUserId, request.getUserId())
                 .update();
         if (!update) {

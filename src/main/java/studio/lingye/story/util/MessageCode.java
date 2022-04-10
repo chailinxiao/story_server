@@ -20,7 +20,8 @@ public enum MessageCode {
     SERVICE_INTERNAL_ERROR(20001, "系统开小差，请稍后再试"),
 
     SERVICE_USER_NOT_FOUND(21001, "用户不存在"),
-    SERVICE_USER_PASSWORD_ERROR(21002, "用户名密码错误"),
+    SERVICE_USER_PASSWORD_ERROR(21002, "用户名或密码错误"),
+    SERVICE_USER_EXIST(21003, "用户已存在"),
 
     THIRD_SMS_ERROR(30000, "短信服务错误：{0}"),
     THIRD_SMS_FREQUENCY(30001, "短信发送次数超过限制"),

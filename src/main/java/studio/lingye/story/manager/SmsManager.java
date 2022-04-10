@@ -35,6 +35,7 @@ public class SmsManager {
     public void sendVerifySms(String templateId, String mobile) {
         this.checkFrequency(templateId, mobile);
         String code = RandomStringUtils.randomNumeric(6);
+        logger.info("sendVerifySms templateId: {}, mobile: {}, code: {}", templateId, mobile, code);
         // 发送短信
 //        Map<String, String> templateData = new HashMap<>();
 //        templateData.put("code", code);
