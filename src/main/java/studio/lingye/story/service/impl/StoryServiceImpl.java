@@ -42,6 +42,7 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
         StoryUser storyUser = new StoryUser();
         storyUser.setSuStoryId(story.getStoryId());
         storyUser.setSuUserId(story.getStoryAdminId());
+        storyUser.setSuStoryBeginTime(story.getStoryBeginTime());
         storyUser.setSuCreateTime(LocalDateTime.now());
         storyUser.setSuCreateTime(LocalDateTime.now());
         storyUserService.save(storyUser);

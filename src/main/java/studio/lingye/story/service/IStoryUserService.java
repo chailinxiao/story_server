@@ -1,7 +1,11 @@
 package studio.lingye.story.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import studio.lingye.story.model.po.StoryUser;
 import com.baomidou.mybatisplus.extension.service.IService;
+import studio.lingye.story.model.po.User;
+
+import java.util.List;
 
 /**
  * <p>
@@ -12,5 +16,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2022-03-20
  */
 public interface IStoryUserService extends IService<StoryUser> {
+
+    List<User> findUserListByStoryId(Long storyId);
+
+    IPage<User> pageUserListByStoryId(IPage<User> page, Long storyId);
 
 }

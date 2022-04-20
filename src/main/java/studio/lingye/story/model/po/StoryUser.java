@@ -33,6 +33,8 @@ public class StoryUser extends Model {
 
     private Long suUserId;
 
+    private LocalDateTime suStoryBeginTime;
+
     /**
      * 创建时间
      */

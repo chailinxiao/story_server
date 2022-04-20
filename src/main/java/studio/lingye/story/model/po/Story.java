@@ -39,10 +39,14 @@ public class Story extends Model {
      */
     private String storyName;
 
+    private String storyDesc;
+
     /**
      * 故事封面
      */
     private String storyCover;
+
+    private LocalDateTime storyBeginTime;
 
     /**
      * 创建时间
