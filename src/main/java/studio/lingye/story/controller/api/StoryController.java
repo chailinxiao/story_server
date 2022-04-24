@@ -3,6 +3,7 @@ package studio.lingye.story.controller.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +20,7 @@ import studio.lingye.story.model.response.UserStoryResponse;
 import studio.lingye.story.service.IStoryPhotoService;
 import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.service.IStoryUserService;
+import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
 import java.time.LocalDateTime;
@@ -69,10 +71,6 @@ public class StoryController {
                 response.setStoryName(story.getStoryName());
                 response.setStoryDesc(story.getStoryDesc());
                 response.setStoryCover(story.getStoryCover());
-//
-//                QueryWrapper queryStoryUserWrapper = new QueryWrapper();
-//                queryWrapper.eq("su_story_id", su.getSuStoryId());
-//                response.setStoryUserNumber(storyUserService.count(queryStoryUserWrapper));
 
                 IPage<User> userIPage = storyUserService.pageUserListByStoryId(new Page(1, 3), su.getSuStoryId());
                 IPage<UserResponse> userResponseIPage = userIPage.convert(user -> userConverter.userPo2Response(user));
@@ -102,6 +100,28 @@ public class StoryController {
         return ResponseResult.success();
     }
 
+    @PostMapping("update")
+    public ResponseResult update(UpdateStoryRequest request) {
+        Story story = storyService.getById(request.getStoryId());
+        if (story == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        Story forUpdate = new Story();
+        forUpdate.setStoryId(request.getStoryId());
+        forUpdate.setStoryUpdateTime(LocalDateTime.now());
+        if (StringUtils.isNotBlank(request.getStoryName())) {
+            forUpdate.setStoryName(request.getStoryName());
+        }
+        if (StringUtils.isNotBlank(request.getStoryDesc())) {
+            forUpdate.setStoryDesc(request.getStoryDesc());
+        }
+        boolean update = storyService.updateById(forUpdate);
+        if (!update) {
+            return ResponseResult.error(MessageCode.SERVICE_ERROR);
+        }
+        return ResponseResult.success();
+    }
+
     @PostMapping("listUser")
     public ResponseResult listUser(ListStoryUserRequest request) {
         List<StoryUser> list = storyUserService.lambdaQuery()
@@ -120,7 +140,7 @@ public class StoryController {
 
     @PostMapping("join")
     public ResponseResult join(JoinStoryRequest request) {
-        storyService.join(request.getUserId(), request.getStoryId());
+        storyService.join(request.getUserId(), request.getCode());
         return ResponseResult.success();
     }
 

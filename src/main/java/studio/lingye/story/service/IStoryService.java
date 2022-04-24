@@ -17,7 +17,7 @@ public interface IStoryService extends IService<Story> {
 
     boolean create(Story story);
 
-    boolean join(Long userId, Long storyId);
+    boolean join(Long userId, String storyCode);
 
     boolean quit(Long userId, Long storyId);
 

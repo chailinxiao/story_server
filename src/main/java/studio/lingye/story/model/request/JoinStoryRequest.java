@@ -1,14 +1,10 @@
 package studio.lingye.story.model.request;
 
+import lombok.Data;
+
+@Data
 public class JoinStoryRequest extends BaseRequest {
 
-    private Long storyId;
+    private String code;
 
-    public Long getStoryId() {
-        return storyId;
-    }
-
-    public void setStoryId(Long storyId) {
-        this.storyId = storyId;
-    }
 }

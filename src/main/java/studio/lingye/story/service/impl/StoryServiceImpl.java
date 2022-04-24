@@ -2,6 +2,7 @@ package studio.lingye.story.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
+import studio.lingye.story.exception.CodeMessageException;
 import studio.lingye.story.model.po.Story;
 import studio.lingye.story.mapper.StoryMapper;
 import studio.lingye.story.model.po.StoryPhoto;
@@ -12,6 +13,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import studio.lingye.story.service.IStoryUserService;
 import studio.lingye.story.util.MessageCode;
+import studio.lingye.story.util.NumUtil;
 import studio.lingye.story.util.ResponseResult;
 
 import java.time.LocalDateTime;
@@ -46,14 +48,22 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
         storyUser.setSuCreateTime(LocalDateTime.now());
         storyUser.setSuCreateTime(LocalDateTime.now());
         storyUserService.save(storyUser);
+        String code = story.getStoryId() + story.getStoryAdminId() + NumUtil.randomNumStr(3);
+        story.setStoryCode(code);
+        super.save(story);
         return save;
     }
 
     @Override
-    public boolean join(Long userId, Long storyId) {
+    public boolean join(Long userId, String storyCode) {
+        Story story = super.lambdaQuery().eq(Story::getStoryCode, storyCode).one();
+        if (story == null) {
+            throw new CodeMessageException(MessageCode.SERVICE_ERROR);
+        }
         StoryUser storyUser = new StoryUser();
-        storyUser.setSuStoryId(storyId);
+        storyUser.setSuStoryId(story.getStoryId());
         storyUser.setSuUserId(userId);
+        storyUser.setSuStoryBeginTime(story.getStoryBeginTime());
         storyUser.setSuCreateTime(LocalDateTime.now());
         storyUser.setSuCreateTime(LocalDateTime.now());
         return storyUserService.save(storyUser);

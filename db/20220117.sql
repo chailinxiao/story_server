@@ -53,3 +53,21 @@ create table story_photo (
     sp_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     sp_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '故事照片表' charset=utf8mb4;
+
+create table story_record (
+    sr_id bigint not null primary key auto_increment comment '记录ID',
+    sr_story_id bigint not null ,
+    sr_user_id bigint not null,
+    sr_content varchar(1000) ,
+    sr_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
+    sr_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
+) comment '故事记录表' charset=utf8mb4;
+
+create table story_record_photo (
+    srp_id bigint not null primary key auto_increment comment '记录ID',
+    srp_sr_id bigint not null ,
+    srp_sp_id bigint not null ,
+    srp_url varchar(500) ,
+    srp_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
+    srp_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
+) comment '故事记录照片表' charset=utf8mb4;
