@@ -11,4 +11,6 @@ public class UpdateStoryRequest extends BaseRequest {
 
     private String storyName;
 
+    private String storyCover;
+
 }

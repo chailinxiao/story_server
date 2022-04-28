@@ -4,11 +4,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import studio.lingye.story.client.oss.ImageResponse;
+import studio.lingye.story.client.oss.QiNiuOssClient;
 import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.po.StoryPhoto;
@@ -20,9 +25,15 @@ import studio.lingye.story.model.response.UserStoryResponse;
 import studio.lingye.story.service.IStoryPhotoService;
 import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.service.IStoryUserService;
+import studio.lingye.story.util.MD5Util;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -40,6 +51,8 @@ import java.util.List;
 @RequestMapping("/api/story")
 public class StoryController {
 
+    private static final Logger logger = LoggerFactory.getLogger(StoryController.class);
+
     @Autowired
     private IStoryService storyService;
 
@@ -51,6 +64,9 @@ public class StoryController {
 
     @Autowired
     private UserConverter userConverter;
+
+    @Autowired
+    private QiNiuOssClient qiNiuOssClient;
 
     @PostMapping("pageMore")
     public ResponseResult pageMore(PageMoreStoryRequest request) {
@@ -115,6 +131,9 @@ public class StoryController {
         if (StringUtils.isNotBlank(request.getStoryDesc())) {
             forUpdate.setStoryDesc(request.getStoryDesc());
         }
+        if (StringUtils.isNotBlank(request.getStoryCover())) {
+            forUpdate.setStoryCover(request.getStoryCover());
+        }
         boolean update = storyService.updateById(forUpdate);
         if (!update) {
             return ResponseResult.error(MessageCode.SERVICE_ERROR);
@@ -124,10 +143,8 @@ public class StoryController {
 
     @PostMapping("listUser")
     public ResponseResult listUser(ListStoryUserRequest request) {
-        List<StoryUser> list = storyUserService.lambdaQuery()
-                .eq(StoryUser::getSuStoryId, request.getStoryId())
-                .list();
-        return ResponseResult.success(list);
+        List<User> list = storyUserService.findUserListByStoryId(request.getStoryId());
+        return ResponseResult.success(userConverter.userPoList2Response(list));
     }
 
     @PostMapping("listPhoto")
@@ -151,10 +168,36 @@ public class StoryController {
     }
 
     @PostMapping("addPhoto")
-    public ResponseResult addPhoto(AddStoryPhotoRequest request) {
-        String[] split = request.getPhotoStr().split(",");
-        List<String> strings = Arrays.asList(split);
-        storyService.addPhoto(request.getUserId(), request.getStoryId(), strings);
+    public ResponseResult addPhoto(AddStoryPhotoRequest request) throws IOException {
+        List<StoryPhoto> photoList = new ArrayList<>();
+        for (MultipartFile multipartFile : request.getFiles()) {
+            String filePath = System.getProperty("java.io.tmpdir");
+            File tmpFile = new File(filePath, multipartFile.getOriginalFilename());
+            try {
+                if (tmpFile.isFile() && tmpFile.exists()) {
+                    tmpFile.delete();
+                }
+                multipartFile.transferTo(tmpFile);
+            } catch (IOException exception) {
+
+            }
+            String fileMD5 = MD5Util.MD5File(tmpFile);
+            String key = "story/" + request.getStoryId() + "/" + fileMD5 + ".jpg";
+            ImageResponse imageResponse = qiNiuOssClient.uploadImage(key, tmpFile);
+
+            StoryPhoto storyPhoto = new StoryPhoto();
+            photoList.add(storyPhoto);
+            storyPhoto.setSpStoryId(request.getStoryId());
+            storyPhoto.setSpUserId(request.getUserId());
+            storyPhoto.setSpCreateTime(LocalDateTime.now());
+            storyPhoto.setSpUpdateTime(LocalDateTime.now());
+            storyPhoto.setSpMd5(fileMD5);
+            storyPhoto.setSpSize(multipartFile.getSize());
+            storyPhoto.setSpWidth(imageResponse.getWidth());
+            storyPhoto.setSpHeight(imageResponse.getHeight());
+            storyPhoto.setSpUrl("http://qn.story.lingye.site/" + key);
+        }
+        storyService.addPhoto(request.getUserId(), request.getStoryId(), photoList);
         return ResponseResult.success();
     }
 

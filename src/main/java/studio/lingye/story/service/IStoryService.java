@@ -2,6 +2,7 @@ package studio.lingye.story.service;
 
 import studio.lingye.story.model.po.Story;
 import com.baomidou.mybatisplus.extension.service.IService;
+import studio.lingye.story.model.po.StoryPhoto;
 
 import java.util.List;
 
@@ -21,6 +22,6 @@ public interface IStoryService extends IService<Story> {
 
     boolean quit(Long userId, Long storyId);
 
-    boolean addPhoto(Long userId, Long storyId, List<String> photos);
+    boolean addPhoto(Long userId, Long storyId, List<StoryPhoto> photoList);
 
 }

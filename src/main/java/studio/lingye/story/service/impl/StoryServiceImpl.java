@@ -83,17 +83,7 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
 
 
     @Override
-    public boolean addPhoto(Long userId, Long storyId, List<String> photos) {
-        List<StoryPhoto> photoList = new ArrayList<>();
-        for (String s : photos) {
-            StoryPhoto storyPhoto = new StoryPhoto();
-            storyPhoto.setSpStoryId(storyId);
-            storyPhoto.setSpUserId(userId);
-            storyPhoto.setSpUrl(s);
-            storyPhoto.setSpCreateTime(LocalDateTime.now());
-            storyPhoto.setSpUpdateTime(LocalDateTime.now());
-            photoList.add(storyPhoto);
-        }
+    public boolean addPhoto(Long userId, Long storyId, List<StoryPhoto> photoList) {
         return storyPhotoService.saveBatch(photoList);
     }
 }

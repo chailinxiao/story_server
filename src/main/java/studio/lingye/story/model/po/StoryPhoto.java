@@ -35,6 +35,14 @@ public class StoryPhoto extends Model {
 
     private String spUrl;
 
+    private String spMd5;
+
+    private Integer spWidth;
+
+    private Integer spHeight;
+
+    private Long spSize;
+
     /**
      * 创建时间
      */
