@@ -50,7 +50,7 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
         storyUserService.save(storyUser);
         String code = story.getStoryId() + story.getStoryAdminId() + NumUtil.randomNumStr(3);
         story.setStoryCode(code);
-        super.save(story);
+        super.saveOrUpdate(story);
         return save;
     }
 

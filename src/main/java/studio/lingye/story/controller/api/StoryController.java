@@ -105,6 +105,8 @@ public class StoryController {
         story.setStoryAdminId(request.getUserId());
         story.setStoryName(request.getName());
         story.setStoryDesc(request.getDesc());
+        story.setStoryCover(request.getCover());
+        story.setStoryType(request.getType());
         if (request.getBeginTime() == null) {
             story.setStoryBeginTime(LocalDateTime.now());
         } else {

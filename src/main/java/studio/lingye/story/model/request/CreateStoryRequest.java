@@ -5,6 +5,10 @@ import lombok.Data;
 @Data
 public class CreateStoryRequest extends BaseRequest {
 
+    private String cover;
+
+    private Integer type;
+
     private String name;
 
     private String desc;

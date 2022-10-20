@@ -41,6 +41,8 @@ public class Story extends Model {
 
     private String storyCode;
 
+    private Integer storyType;
+
     private String storyDesc;
 
     /**

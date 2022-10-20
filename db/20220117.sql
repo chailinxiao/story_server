@@ -31,8 +31,13 @@ create table note (
 create table story (
     story_id bigint not null primary key auto_increment comment '故事ID',
     story_admin_id bigint not null comment '管理员ID',
+    story_code varchar(10) comment '唯一标识',
+    story_type tinyint not null default 0 comment '故事类型',
     story_name varchar(20) not null comment '故事名称',
     story_cover varchar(255) comment '故事封面',
+    story_desc varchar(255) comment '故事描述',
+    story_begin_time datetime comment '开始时间',
+    story_end_time datetime comment '开始时间',
     story_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     story_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '故事信息表' charset=utf8mb4;
@@ -41,6 +46,7 @@ create table story_user (
     su_id bigint not null primary key auto_increment comment '故事ID',
     su_story_id bigint not null ,
     su_user_id bigint not null,
+    su_story_begin_time datetime comment '故事开始时间',
     su_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     su_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '故事成员表' charset=utf8mb4;
@@ -49,7 +55,11 @@ create table story_photo (
     sp_id bigint not null primary key auto_increment comment '故事ID',
     sp_story_id bigint not null ,
     sp_user_id bigint not null,
-    sp_url bigint not null,
+    sp_url varchar(255) not null,
+    sp_md5 varchar(255) ,
+    sp_size int not null default 0,
+    sp_width int not null default 0,
+    sp_height int not null default 0,
     sp_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     sp_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '故事照片表' charset=utf8mb4;

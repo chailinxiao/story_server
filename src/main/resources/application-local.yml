@@ -1,12 +1,12 @@
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://bj-cdb-4x2cn15w.sql.tencentcdb.com:61848/lingye_story
+    url: jdbc:mysql://127.0.0.1:3306/lingye_story
     username: root
-    password: aD6nSMIcDKD
+    password: Qwert135!#%
   redis:
-    password: dafang888
-    host: 49.232.138.99
+    password: Uz6IQ0plRbxPu7Ho
+    host: 127.0.0.1
     port: 6379
 sms:
   uni:

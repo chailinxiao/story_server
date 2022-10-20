@@ -5,8 +5,8 @@ spring:
     username: root
     password: aD6nSMIcDKD
   redis:
-    password: dafang888
-    host: 49.232.138.99
+    password: vRW7Uw6aBGaWOJEU
+    host: 82.156.233.33
     port: 6379
 sms:
   uni:
