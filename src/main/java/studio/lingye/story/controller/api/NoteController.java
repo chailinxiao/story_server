@@ -2,7 +2,6 @@ package studio.lingye.story.controller.api;
 
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,12 +12,11 @@ import studio.lingye.story.model.po.Note;
 import studio.lingye.story.model.request.PageMoreNoteRequest;
 import studio.lingye.story.model.request.RefreshMoreNoteRequest;
 import studio.lingye.story.model.request.RemoveNoteRequest;
-import studio.lingye.story.model.request.SaveNoteRequest;
+import studio.lingye.story.model.request.PublishNoteRequest;
 import studio.lingye.story.service.INoteService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -62,8 +60,8 @@ public class NoteController {
         return ResponseResult.success(list);
     }
 
-    @PostMapping("save")
-    public ResponseResult save(SaveNoteRequest request) {
+    @PostMapping("publish")
+    public ResponseResult publish(PublishNoteRequest request) {
         Note note = noteConverter.saveRequest2po(request);
         noteService.saveOrUpdate(note);
         return ResponseResult.success();

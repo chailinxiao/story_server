@@ -5,7 +5,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import org.mapstruct.ReportingPolicy;
 import studio.lingye.story.model.po.Note;
-import studio.lingye.story.model.request.SaveNoteRequest;
+import studio.lingye.story.model.request.PublishNoteRequest;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface NoteConverter {
@@ -17,6 +17,6 @@ public interface NoteConverter {
             @Mapping(target = "noteCreateTime", expression = "java(java.time.LocalDateTime.now())"),
             @Mapping(target = "noteUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
-    Note saveRequest2po(SaveNoteRequest request);
+    Note saveRequest2po(PublishNoteRequest request);
 
 }

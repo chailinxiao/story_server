@@ -35,9 +35,25 @@ public class Note extends Model {
     private Long noteUserId;
 
     /**
+     * 笔记标题
+     */
+    private String noteTitle;
+
+    /**
      * 笔记内容
      */
     private String noteContent;
+
+    /**
+     * 笔记图片列表
+     */
+    private String noteImg;
+
+    /**
+     * 笔记类型
+     * 0-随笔 1-文章
+     */
+    private Integer noteType;
 
     /**
      * 创建时间
@@ -48,6 +64,5 @@ public class Note extends Model {
      * 更新时间
      */
     private LocalDateTime noteUpdateTime;
-
 
 }
