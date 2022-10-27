@@ -37,6 +37,11 @@ public class NoteController {
     @Autowired
     private NoteConverter noteConverter;
 
+    /**
+     * 下拉刷新数据
+     * @param request
+     * @return
+     */
     @PostMapping("refreshMore")
     public ResponseResult refreshMore(RefreshMoreNoteRequest request) {
         List<Note> list = noteService.lambdaQuery()
@@ -47,6 +52,11 @@ public class NoteController {
         return ResponseResult.success(list);
     }
 
+    /**
+     * 上拉加载数据
+     * @param request
+     * @return
+     */
     @PostMapping("pageMore")
     public ResponseResult pageMore(PageMoreNoteRequest request) {
         QueryWrapper queryWrapper = new QueryWrapper();
@@ -60,13 +70,23 @@ public class NoteController {
         return ResponseResult.success(list);
     }
 
+    /**
+     * 发布笔记
+     * @param request
+     * @return
+     */
     @PostMapping("publish")
     public ResponseResult publish(PublishNoteRequest request) {
-        Note note = noteConverter.saveRequest2po(request);
+        Note note = noteConverter.publishRequest2po(request);
         noteService.saveOrUpdate(note);
         return ResponseResult.success();
     }
 
+    /**
+     * 删除笔记
+     * @param request
+     * @return
+     */
     @PostMapping("remove")
     public ResponseResult remove(RemoveNoteRequest request) {
         Note note = noteService.getById(request.getNoteId());

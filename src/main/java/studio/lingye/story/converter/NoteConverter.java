@@ -17,6 +17,6 @@ public interface NoteConverter {
             @Mapping(target = "noteCreateTime", expression = "java(java.time.LocalDateTime.now())"),
             @Mapping(target = "noteUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
-    Note saveRequest2po(PublishNoteRequest request);
+    Note publishRequest2po(PublishNoteRequest request);
 
 }
