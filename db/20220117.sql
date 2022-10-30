@@ -23,7 +23,10 @@ create table feedback (
 create table note (
     note_id bigint not null primary key auto_increment comment '笔记ID',
     note_user_id bigint not null comment '用户ID',
+    note_type tinyint not null default 0 comment '笔记类型',
+    note_title varchar(50) not null comment '笔记标题',
     note_content text not null comment '笔记内容',
+    note_img varchar(1000) comment '笔记图片',
     note_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     note_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '笔记信息表' charset=utf8mb4;

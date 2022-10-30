@@ -8,16 +8,25 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.converter.NoteConverter;
+import studio.lingye.story.converter.UserConverter;
+import studio.lingye.story.model.po.Collection;
 import studio.lingye.story.model.po.Note;
+import studio.lingye.story.model.po.User;
 import studio.lingye.story.model.request.PageMoreNoteRequest;
 import studio.lingye.story.model.request.RefreshMoreNoteRequest;
 import studio.lingye.story.model.request.RemoveNoteRequest;
 import studio.lingye.story.model.request.PublishNoteRequest;
+import studio.lingye.story.model.response.NoteResponse;
 import studio.lingye.story.service.INoteService;
+import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -35,7 +44,13 @@ public class NoteController {
     private INoteService noteService;
 
     @Autowired
+    private IUserService userService;
+
+    @Autowired
     private NoteConverter noteConverter;
+
+    @Autowired
+    private UserConverter userConverter;
 
     /**
      * 下拉刷新数据
@@ -49,7 +64,7 @@ public class NoteController {
                 .gt(Note::getNoteId, request.getFirstId())
                 .orderByDesc(Note::getNoteId)
                 .list();
-        return ResponseResult.success(list);
+        return ResponseResult.success(toResponse(list));
     }
 
     /**
@@ -67,7 +82,7 @@ public class NoteController {
         queryWrapper.orderByDesc("note_id");
         queryWrapper.last("limit " + request.getPageSize());
         List list = noteService.list(queryWrapper);
-        return ResponseResult.success(list);
+        return ResponseResult.success(toResponse(list));
     }
 
     /**
@@ -95,6 +110,28 @@ public class NoteController {
         }
         noteService.removeById(request.getNoteId());
         return ResponseResult.success();
+    }
+
+    private List<NoteResponse> toResponse(List<Note> list) {
+        List<NoteResponse> retList = new ArrayList<>();
+        List<Long> userIdList = new ArrayList<>();
+        list.forEach(e -> {
+            userIdList.add(e.getNoteUserId());
+        });
+        if (userIdList.isEmpty()) {
+            return Collections.EMPTY_LIST;
+        }
+        List<User> userList = userService.lambdaQuery().in(User::getUserId, userIdList).list();
+        Map<Long, User> collect = userList.stream().collect(Collectors.toMap(User::getUserId, e -> e));
+        list.forEach(e -> {
+            NoteResponse noteResponse = noteConverter.note2Response(e);
+            if (collect.containsKey(e.getNoteUserId())) {
+                User user = collect.get(e.getNoteUserId());
+                noteResponse.setUserInfo(userConverter.userPo2Response(user));
+            }
+            retList.add(noteResponse);
+        });
+        return retList;
     }
 
 }
