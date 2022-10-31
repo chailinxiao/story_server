@@ -31,6 +31,27 @@ create table note (
     note_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '笔记信息表' charset=utf8mb4;
 
+create table like (
+    like_id bigint not null primary key auto_increment comment '点赞ID',
+    like_user_id bigint not null comment '用户ID',
+    like_type tinyint not null default 0 comment '点赞类型',
+    like_target_id bigint not null comment '点赞目标ID',
+    like_target_user_id text not null comment '点赞目标用户ID',
+    like_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
+    like_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
+) comment '点赞表' charset=utf8mb4;
+
+create table comment (
+    comment_id bigint not null primary key auto_increment comment '点赞ID',
+    comment_user_id bigint not null comment '用户ID',
+    comment_note_id bigint not null comment '笔记ID',
+    comment_type tinyint not null default 0 comment '点赞类型',
+    comment_target_id bigint not null comment '点赞目标ID',
+    comment_target_user_id text not null comment '点赞目标用户ID',
+    comment_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
+    comment_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
+) comment '评论表' charset=utf8mb4;
+
 create table story (
     story_id bigint not null primary key auto_increment comment '故事ID',
     story_admin_id bigint not null comment '管理员ID',
@@ -84,3 +105,4 @@ create table story_record_photo (
     srp_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     srp_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '故事记录照片表' charset=utf8mb4;
+

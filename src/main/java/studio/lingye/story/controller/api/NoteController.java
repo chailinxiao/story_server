@@ -7,21 +7,22 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
+import studio.lingye.story.constant.enums.LikeTypeEnum;
 import studio.lingye.story.converter.NoteConverter;
 import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.model.po.Collection;
+import studio.lingye.story.model.po.Like;
 import studio.lingye.story.model.po.Note;
 import studio.lingye.story.model.po.User;
-import studio.lingye.story.model.request.PageMoreNoteRequest;
-import studio.lingye.story.model.request.RefreshMoreNoteRequest;
-import studio.lingye.story.model.request.RemoveNoteRequest;
-import studio.lingye.story.model.request.PublishNoteRequest;
+import studio.lingye.story.model.request.*;
 import studio.lingye.story.model.response.NoteResponse;
+import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.INoteService;
 import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -45,6 +46,9 @@ public class NoteController {
 
     @Autowired
     private IUserService userService;
+
+    @Autowired
+    private ILikeService likeService;
 
     @Autowired
     private NoteConverter noteConverter;
@@ -94,6 +98,62 @@ public class NoteController {
     public ResponseResult publish(PublishNoteRequest request) {
         Note note = noteConverter.publishRequest2po(request);
         noteService.saveOrUpdate(note);
+        return ResponseResult.success();
+    }
+
+    /**
+     * 查看笔记
+     * @param request
+     * @return
+     */
+    @PostMapping("view")
+    public ResponseResult view(LikeNoteRequest request) {
+        Note note = noteService.getById(request.getNoteId());
+        if (note == null) {
+            return ResponseResult.error(MessageCode.SERVICE_NOTE_NOT_FOUND);
+        }
+        return ResponseResult.success();
+    }
+
+    /**
+     * 点赞
+     * @param request
+     * @return
+     */
+    @PostMapping("like")
+    public ResponseResult like(LikeNoteRequest request) {
+        Note note = noteService.getById(request.getNoteId());
+        if (note == null) {
+            return ResponseResult.error(MessageCode.SERVICE_NOTE_NOT_FOUND);
+        }
+        Like like = new Like();
+        like.setLikeCreateTime(LocalDateTime.now());
+        like.setLikeUpdateTime(LocalDateTime.now());
+        like.setLikeUserId(request.getUserId());
+        like.setLikeType(LikeTypeEnum.NOTE.getCode());
+        like.setLikeTargetId(note.getNoteId());
+        like.setLikeTargetUserId(note.getNoteUserId());
+        likeService.save(like);
+        return ResponseResult.success();
+    }
+
+    /**
+     * 取消点赞
+     * @param request
+     * @return
+     */
+    @PostMapping("unlike")
+    public ResponseResult unlike(LikeNoteRequest request) {
+        Note note = noteService.getById(request.getNoteId());
+        if (note == null) {
+            return ResponseResult.error(MessageCode.SERVICE_NOTE_NOT_FOUND);
+        }
+
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("like_user_id", request.getUserId());
+        queryWrapper.eq("like_type", LikeTypeEnum.NOTE.getCode());
+        queryWrapper.eq("like_target_id", note.getNoteId());
+        likeService.remove(queryWrapper);
         return ResponseResult.success();
     }
 

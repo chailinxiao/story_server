@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.time.LocalDateTime;
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
@@ -19,5 +21,36 @@ public class Like extends Model {
      */
     @TableId(value = "like_id", type = IdType.AUTO)
     private Long likeId;
+
+    /**
+     * 用户ID
+     */
+    private Long likeUserId;
+
+    /**
+     * 点赞类型
+     * 0-笔记 1-评论
+     */
+    private Integer likeType;
+
+    /**
+     * 目标ID
+     */
+    private Long likeTargetId;
+
+    /**
+     * 目标用户ID
+     */
+    private Long likeTargetUserId;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime likeCreateTime;
+
+    /**
+     * 更新时间
+     */
+    private LocalDateTime likeUpdateTime;
 
 }

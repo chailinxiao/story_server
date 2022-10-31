@@ -1,6 +1,4 @@
-package studio.lingye.story.model.request;
-
-import lombok.Data;
+package studio.lingye.story.model.request.base;
 
 public class BasePageRequest extends BaseRequest {
 

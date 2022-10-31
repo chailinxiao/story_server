@@ -1,5 +1,7 @@
 package studio.lingye.story.model.request;
 
+import studio.lingye.story.model.request.base.BaseRequest;
+
 public class ListStoryUserRequest extends BaseRequest {
 
     private Long storyId;

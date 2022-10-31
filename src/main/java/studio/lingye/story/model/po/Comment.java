@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.time.LocalDateTime;
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
@@ -20,6 +22,40 @@ public class Comment extends Model {
     @TableId(value = "comment_id", type = IdType.AUTO)
     private Long commentId;
 
+    /**
+     * 用户ID
+     */
+    private Long commentUserId;
 
+    /**
+     * 笔记ID
+     */
+    private Long commentNoteId;
+
+    /**
+     * 评论类型
+     * 0-笔记 1-评论
+     */
+    private Integer commentType;
+
+    /**
+     * 目标评论ID
+     */
+    private Long commentTargetId;
+
+    /**
+     * 目标用户ID
+     */
+    private Long commentTargetUserId;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime commentCreateTime;
+
+    /**
+     * 更新时间
+     */
+    private LocalDateTime commentUpdateTime;
 
 }

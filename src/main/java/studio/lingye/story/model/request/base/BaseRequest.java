@@ -1,4 +1,4 @@
-package studio.lingye.story.model.request;
+package studio.lingye.story.model.request.base;
 
 import lombok.Data;
 
