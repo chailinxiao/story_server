@@ -41,6 +41,9 @@ public class CommentController {
      */
     @PostMapping("pageMoreComment")
     public ResponseResult pageMoreComment(PageMoreCommentRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("comment_note_id", request.getNoteId());
         if (request.getLastId() > 0) {
@@ -48,7 +51,7 @@ public class CommentController {
         }
         queryWrapper.orderByDesc("comment_id");
         queryWrapper.last("limit " + request.getPageSize());
-        List list = noteService.list(queryWrapper);
+        List list = commentService.list(queryWrapper);
         return ResponseResult.success(commentManager.toCommentResponse(list));
     }
 
@@ -83,6 +86,7 @@ public class CommentController {
             return ResponseResult.error(MessageCode.SERVICE_NOTE_NOT_FOUND);
         }
         Comment comment = new Comment();
+        comment.setCommentContent(request.getContent());
         comment.setCommentCreateTime(LocalDateTime.now());
         comment.setCommentUpdateTime(LocalDateTime.now());
         comment.setCommentUserId(request.getUserId());

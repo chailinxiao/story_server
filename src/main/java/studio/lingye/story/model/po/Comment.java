@@ -48,6 +48,8 @@ public class Comment extends Model {
      */
     private Long commentTargetUserId;
 
+    private String commentContent;
+
     /**
      * 创建时间
      */

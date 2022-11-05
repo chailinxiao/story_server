@@ -8,4 +8,6 @@ public class RefreshMoreNoteRequest extends BaseRequest {
 
     private Long firstId;
 
+    private Long targetId;
+
 }

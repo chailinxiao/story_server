@@ -64,7 +64,7 @@ public class NoteController {
     @PostMapping("refreshMore")
     public ResponseResult refreshMore(RefreshMoreNoteRequest request) {
         List<Note> list = noteService.lambdaQuery()
-                .eq(Note::getNoteUserId, request.getUserId())
+                .eq(request.getTargetId() != null, Note::getNoteUserId, request.getTargetId())
                 .gt(Note::getNoteId, request.getFirstId())
                 .orderByDesc(Note::getNoteId)
                 .list();
@@ -79,7 +79,7 @@ public class NoteController {
     @PostMapping("pageMore")
     public ResponseResult pageMore(PageMoreNoteRequest request) {
         QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.eq("note_user_id", request.getUserId());
+        queryWrapper.eq(request.getTargetId() != null, "note_user_id", request.getTargetId());
         if (request.getLastId() > 0) {
             queryWrapper.lt("note_id", request.getLastId());
         }

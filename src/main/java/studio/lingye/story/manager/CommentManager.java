@@ -3,6 +3,7 @@ package studio.lingye.story.manager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import studio.lingye.story.constant.enums.CommentTypeEnum;
 import studio.lingye.story.converter.CommentConverter;
 import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.model.po.Comment;
@@ -51,7 +52,8 @@ public class CommentManager {
                 commentResponse.setCommentUserInfo(userConverter.userPo2Response(user));
             }
             List<Comment> reply = commentService.lambdaQuery()
-                    .eq(Comment::getCommentId, e.getCommentId())
+                    .eq(Comment::getCommentType, CommentTypeEnum.COMMENT.getCode())
+                    .eq(Comment::getCommentTargetId, e.getCommentId())
                     .orderByDesc(Comment::getCommentId)
                     .last("limit 3")
                     .list();
