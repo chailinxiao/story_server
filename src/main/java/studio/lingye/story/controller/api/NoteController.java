@@ -1,6 +1,5 @@
 package studio.lingye.story.controller.api;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,25 +8,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.constant.enums.LikeTypeEnum;
 import studio.lingye.story.converter.NoteConverter;
-import studio.lingye.story.converter.UserConverter;
-import studio.lingye.story.model.po.Collection;
+import studio.lingye.story.manager.NoteManager;
 import studio.lingye.story.model.po.Like;
 import studio.lingye.story.model.po.Note;
-import studio.lingye.story.model.po.User;
 import studio.lingye.story.model.request.*;
-import studio.lingye.story.model.response.NoteResponse;
 import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.INoteService;
-import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -45,16 +36,13 @@ public class NoteController {
     private INoteService noteService;
 
     @Autowired
-    private IUserService userService;
-
-    @Autowired
     private ILikeService likeService;
 
     @Autowired
-    private NoteConverter noteConverter;
+    private NoteManager noteManager;
 
     @Autowired
-    private UserConverter userConverter;
+    private NoteConverter noteConverter;
 
     /**
      * 下拉刷新数据
@@ -68,7 +56,7 @@ public class NoteController {
                 .gt(Note::getNoteId, request.getFirstId())
                 .orderByDesc(Note::getNoteId)
                 .list();
-        return ResponseResult.success(toResponse(list));
+        return ResponseResult.success(noteManager.toNoteResponseList(list));
     }
 
     /**
@@ -86,7 +74,21 @@ public class NoteController {
         queryWrapper.orderByDesc("note_id");
         queryWrapper.last("limit " + request.getPageSize());
         List list = noteService.list(queryWrapper);
-        return ResponseResult.success(toResponse(list));
+        return ResponseResult.success(noteManager.toNoteResponseList(list));
+    }
+
+    /**
+     * 笔记详情
+     * @param request
+     * @return
+     */
+    @PostMapping("noteInfo")
+    public ResponseResult noteInfo(NoteInfoRequest request) {
+        Note note = noteService.lambdaQuery()
+                .eq(Note::getNoteId, request.getNoteId())
+                .one();
+        return ResponseResult.success(noteManager.toNoteResponse(note));
+
     }
 
     /**
@@ -170,28 +172,6 @@ public class NoteController {
         }
         noteService.removeById(request.getNoteId());
         return ResponseResult.success();
-    }
-
-    private List<NoteResponse> toResponse(List<Note> list) {
-        List<NoteResponse> retList = new ArrayList<>();
-        List<Long> userIdList = new ArrayList<>();
-        list.forEach(e -> {
-            userIdList.add(e.getNoteUserId());
-        });
-        if (userIdList.isEmpty()) {
-            return Collections.EMPTY_LIST;
-        }
-        List<User> userList = userService.lambdaQuery().in(User::getUserId, userIdList).list();
-        Map<Long, User> collect = userList.stream().collect(Collectors.toMap(User::getUserId, e -> e));
-        list.forEach(e -> {
-            NoteResponse noteResponse = noteConverter.note2Response(e);
-            if (collect.containsKey(e.getNoteUserId())) {
-                User user = collect.get(e.getNoteUserId());
-                noteResponse.setUserInfo(userConverter.userPo2Response(user));
-            }
-            retList.add(noteResponse);
-        });
-        return retList;
     }
 
 }

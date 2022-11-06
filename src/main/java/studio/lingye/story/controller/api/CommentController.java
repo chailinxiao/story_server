@@ -45,6 +45,7 @@ public class CommentController {
             request.setLastId(0L);
         }
         QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("comment_type", CommentTypeEnum.NOTE.getCode());
         queryWrapper.eq("comment_note_id", request.getNoteId());
         if (request.getLastId() > 0) {
             queryWrapper.lt("comment_id", request.getLastId());
@@ -115,6 +116,7 @@ public class CommentController {
         reply.setCommentUpdateTime(LocalDateTime.now());
         reply.setCommentUserId(request.getUserId());
         reply.setCommentNoteId(note.getNoteId());
+        reply.setCommentContent(request.getContent());
         reply.setCommentType(CommentTypeEnum.COMMENT.getCode());
         reply.setCommentTargetId(comment.getCommentId());
         reply.setCommentTargetUserId(comment.getCommentUserId());
