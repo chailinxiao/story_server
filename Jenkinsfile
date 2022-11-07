@@ -12,12 +12,23 @@ pipeline {
           ]]])
         }
       }
+    }
 
-      stage('阶段 2-1') {
-        steps {
-          useCustomStepPlugin(key: 'SYSTEM:artifact_maven_push', version: 'latest', params: [:])
+    stage('Maven Package') {
+      steps {
+        sh "mvn clean package -U -DskipTests"
+      }
+    }
+
+    stage('Deploy') {
+      steps {
+        withCredentials([sshUserPrivateKey(
+          credentialsId: "${REMOTE_CRED}",
+          keyFileVariable: "privateKeyFilePath"
+        )]) {
+
         }
       }
-
     }
   }
+}
