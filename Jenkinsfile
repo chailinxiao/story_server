@@ -1,34 +1,40 @@
 pipeline {
   agent any
   stages {
-    stage('Git Clone') {
+    stage('检出') {
       steps {
-        checkout([
-          $class: 'GitSCM',
-          branches: [[name: env.GIT_BUILD_REF]],
-          userRemoteConfigs: [[
-            url: env.GIT_REPO_URL,
-            credentialsId: env.CREDENTIALS_ID
-          ]]])
+        checkout([$class: 'GitSCM',
+        branches: [[name: GIT_BUILD_REF]],
+        userRemoteConfigs: [[
+          url: GIT_REPO_URL,
+          credentialsId: CREDENTIALS_ID
+        ]]])
+      }
+    }
+
+    stage('编译') {
+      steps {
+        sh 'mvn clean package'
+      }
+    }
+
+    stage('单元测试') {
+      post {
+        always {
+          junit 'target/surefire-reports/*.xml'
         }
-      }
-    }
 
-    stage('Maven Package') {
+      }
       steps {
-        sh "mvn clean package -U -DskipTests"
+        sh 'mvn test'
       }
     }
 
-    stage('Deploy') {
+    stage('修改版本号') {
       steps {
-        withCredentials([sshUserPrivateKey(
-          credentialsId: "${REMOTE_CRED}",
-          keyFileVariable: "privateKeyFilePath"
-        )]) {
-
-        }
+        sh "mvn versions:set -DnewVersion=${CODING_MAVEN_VERSION}"
       }
     }
+
   }
 }
