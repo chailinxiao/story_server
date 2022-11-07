@@ -18,21 +18,9 @@ pipeline {
       }
     }
 
-    stage('单元测试') {
-      post {
-        always {
-          junit 'target/surefire-reports/*.xml'
-        }
-
-      }
+    stage('部署') {
       steps {
-        sh 'mvn test'
-      }
-    }
-
-    stage('修改版本号') {
-      steps {
-        sh "mvn versions:set -DnewVersion=${CODING_MAVEN_VERSION}"
+        sh 'ls'
       }
     }
 
