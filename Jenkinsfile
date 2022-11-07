@@ -1,7 +1,7 @@
 pipeline {
   agent any
   stages {
-    stage('阶段 1-1') {
+    stage('Git Clone') {
       steps {
         checkout([
           $class: 'GitSCM',
