@@ -13,5 +13,11 @@ pipeline {
         }
       }
 
+      stage('阶段 2-1') {
+        steps {
+          useCustomStepPlugin(key: 'SYSTEM:artifact_maven_push', version: 'latest', params: [:])
+        }
+      }
+
     }
   }
