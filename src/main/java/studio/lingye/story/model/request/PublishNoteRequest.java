@@ -18,4 +18,6 @@ public class PublishNoteRequest extends BaseRequest {
 
     private String img;
 
+    private Integer visibility;
+
 }

@@ -19,6 +19,8 @@ public interface NoteConverter {
             @Mapping(target = "noteImg", source = "img"),
             @Mapping(target = "noteContent", source = "content"),
             @Mapping(target = "noteUserId", source = "userId"),
+            @Mapping(target = "noteStoryId", source = "storyId"),
+            @Mapping(target = "noteVisibility", source = "visibility"),
             @Mapping(target = "noteCreateTime", expression = "java(java.time.LocalDateTime.now())"),
             @Mapping(target = "noteUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })

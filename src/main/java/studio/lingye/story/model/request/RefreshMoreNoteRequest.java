@@ -10,4 +10,6 @@ public class RefreshMoreNoteRequest extends BaseRequest {
 
     private Long targetId;
 
+    private Long storyId;
+
 }

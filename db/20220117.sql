@@ -27,6 +27,8 @@ create table note (
     note_title varchar(50) not null comment '笔记标题',
     note_content text not null comment '笔记内容',
     note_img varchar(1000) comment '笔记图片',
+    note_story_id bigint not null default 0 comment '故事ID',
+    note_visibility int not null default 0 comment '可见度 0-广场 1-故事内',
     note_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     note_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '笔记信息表' charset=utf8mb4;

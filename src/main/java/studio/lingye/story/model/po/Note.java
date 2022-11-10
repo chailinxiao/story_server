@@ -56,6 +56,16 @@ public class Note extends Model {
     private Integer noteType;
 
     /**
+     * 故事ID
+     */
+    private Long noteStoryId;
+
+    /**
+     * 可见度
+     */
+    private Integer noteVisibility;
+
+    /**
      * 创建时间
      */
     private LocalDateTime noteCreateTime;

@@ -52,8 +52,9 @@ public class NoteController {
     @PostMapping("refreshMore")
     public ResponseResult refreshMore(RefreshMoreNoteRequest request) {
         List<Note> list = noteService.lambdaQuery()
-                .eq(request.getTargetId() != null, Note::getNoteUserId, request.getTargetId())
                 .gt(Note::getNoteId, request.getFirstId())
+                .eq(request.getTargetId() != null, Note::getNoteUserId, request.getTargetId())
+                .eq(request.getStoryId() != null, Note::getNoteStoryId, request.getStoryId())
                 .orderByDesc(Note::getNoteId)
                 .list();
         return ResponseResult.success(noteManager.toNoteResponseList(list));
