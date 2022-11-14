@@ -65,6 +65,12 @@ public class Note extends Model {
      */
     private Integer noteVisibility;
 
+    private Integer noteViewCount;
+
+    private Integer noteCommentCount;
+
+    private Integer noteLikeCount;
+
     /**
      * 创建时间
      */

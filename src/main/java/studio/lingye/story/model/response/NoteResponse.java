@@ -35,6 +35,19 @@ public class NoteResponse {
      */
     private Integer noteType;
 
+    private Long noteStoryId;
+
+    /**
+     * 可见度
+     */
+    private Integer noteVisibility;
+
+    private Integer noteViewCount;
+
+    private Integer noteCommentCount;
+
+    private Integer noteLikeCount;
+
     /**
      * 创建时间
      */
@@ -44,6 +57,8 @@ public class NoteResponse {
      * 更新时间
      */
     private LocalDateTime noteUpdateTime;
+
+    private Integer isLike;
 
     private UserResponse userInfo;
 }

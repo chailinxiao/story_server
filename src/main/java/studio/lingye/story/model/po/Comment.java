@@ -50,6 +50,10 @@ public class Comment extends Model {
 
     private String commentContent;
 
+    private Integer commentReplyCount;
+
+    private Integer commentLikeCount;
+
     /**
      * 创建时间
      */

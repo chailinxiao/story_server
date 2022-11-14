@@ -2,6 +2,7 @@ package studio.lingye.story.model.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
+@TableName(value = "`like`")
 public class Like extends Model {
 
     private static final long serialVersionUID = 1L;
@@ -37,11 +39,6 @@ public class Like extends Model {
      * 目标ID
      */
     private Long likeTargetId;
-
-    /**
-     * 目标用户ID
-     */
-    private Long likeTargetUserId;
 
     /**
      * 创建时间

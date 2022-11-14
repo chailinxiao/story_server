@@ -1,10 +1,18 @@
 package studio.lingye.story.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import studio.lingye.story.constant.enums.LikeTypeEnum;
+import studio.lingye.story.model.po.Like;
 import studio.lingye.story.model.po.Note;
 import studio.lingye.story.mapper.NoteMapper;
+import studio.lingye.story.model.po.Story;
+import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.INoteService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -16,5 +24,42 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class NoteServiceImpl extends ServiceImpl<NoteMapper, Note> implements INoteService {
+
+    @Autowired
+    private ILikeService likeService;
+
+    @Override
+    public boolean like(Long noteId, Long userId) {
+        Like like = new Like();
+        like.setLikeCreateTime(LocalDateTime.now());
+        like.setLikeUpdateTime(LocalDateTime.now());
+        like.setLikeUserId(userId);
+        like.setLikeType(LikeTypeEnum.NOTE.getCode());
+        like.setLikeTargetId(noteId);
+        boolean save = likeService.save(like);
+        if (save) {
+            this.lambdaUpdate()
+                    .setSql("note_like_count=note_like_count+1")
+                    .eq(Note::getNoteId, noteId)
+                    .update();
+        }
+        return save;
+    }
+
+    @Override
+    public boolean unlike(Long noteId, Long userId) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("like_user_id", userId);
+        queryWrapper.eq("like_type", LikeTypeEnum.NOTE.getCode());
+        queryWrapper.eq("like_target_id", noteId);
+        boolean remove = likeService.remove(queryWrapper);
+        if (remove) {
+            this.lambdaUpdate()
+                    .setSql("note_like_count=note_like_count-1")
+                    .eq(Note::getNoteId, noteId)
+                    .update();
+        }
+        return remove;
+    }
 
 }

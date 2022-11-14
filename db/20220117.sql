@@ -29,6 +29,9 @@ create table note (
     note_img varchar(1000) comment '笔记图片',
     note_story_id bigint not null default 0 comment '故事ID',
     note_visibility int not null default 0 comment '可见度 0-广场 1-故事内',
+    note_view_count int not null default 0 comment '浏览次数',
+    note_comment_count int not null default 0 comment '评论次数',
+    note_like_count int not null default 0 comment '点赞次数',
     note_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     note_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '笔记信息表' charset=utf8mb4;
@@ -38,7 +41,6 @@ create table `like` (
     like_user_id bigint not null comment '用户ID',
     like_type tinyint not null default 0 comment '点赞类型',
     like_target_id bigint not null comment '点赞目标ID',
-    like_target_user_id text not null comment '点赞目标用户ID',
     like_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     like_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '点赞表' charset=utf8mb4;
@@ -51,6 +53,8 @@ create table comment (
     comment_target_id bigint comment '点赞目标ID',
     comment_target_user_id bigint comment '点赞目标用户ID',
     comment_content varchar(255) comment '评论内容',
+    comment_reply_count int not null default 0 comment '回复数量',
+    comment_like_count int not null default 0 comment '点赞数量',
     comment_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
     comment_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '评论表' charset=utf8mb4;
