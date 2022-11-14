@@ -14,29 +14,26 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import studio.lingye.story.client.oss.ImageResponse;
 import studio.lingye.story.client.oss.QiNiuOssClient;
+import studio.lingye.story.converter.StoryConverter;
 import studio.lingye.story.converter.UserConverter;
+import studio.lingye.story.manager.StoryManager;
 import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.po.StoryPhoto;
 import studio.lingye.story.model.po.StoryUser;
 import studio.lingye.story.model.po.User;
 import studio.lingye.story.model.request.*;
-import studio.lingye.story.model.response.UserResponse;
-import studio.lingye.story.model.response.UserStoryResponse;
 import studio.lingye.story.service.IStoryPhotoService;
 import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.service.IStoryUserService;
+import studio.lingye.story.util.DateUtil;
 import studio.lingye.story.util.MD5Util;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -63,57 +60,38 @@ public class StoryController {
     private IStoryPhotoService storyPhotoService;
 
     @Autowired
+    private StoryManager storyManager;
+
+    @Autowired
     private UserConverter userConverter;
+
+    @Autowired
+    private StoryConverter storyConverter;
 
     @Autowired
     private QiNiuOssClient qiNiuOssClient;
 
     @PostMapping("pageMore")
     public ResponseResult pageMore(PageMoreStoryRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
         IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("su_user_id", request.getUserId());
         queryWrapper.orderByDesc("su_story_begin_time");
         IPage<StoryUser> pageList = storyUserService.page(page, queryWrapper);
-
-        IPage<UserStoryResponse> convert = pageList.convert(su -> {
-            UserStoryResponse response = new UserStoryResponse();
-            response.setSuStoryId(su.getSuStoryId());
-            response.setSuUserId(su.getSuUserId());
-            response.setSuStoryBeginTime(su.getSuStoryBeginTime());
-            response.setSuCreateTime(su.getSuCreateTime());
-            Story story = storyService.getById(su.getSuStoryId());
-            if (story != null) {
-                response.setStoryName(story.getStoryName());
-                response.setStoryDesc(story.getStoryDesc());
-                response.setStoryCover(story.getStoryCover());
-
-                IPage<User> userIPage = storyUserService.pageUserListByStoryId(new Page(1, 3), su.getSuStoryId());
-                IPage<UserResponse> userResponseIPage = userIPage.convert(user -> userConverter.userPo2Response(user));
-                response.setUserList(userResponseIPage.getRecords());
-                response.setStoryUserNumber(userResponseIPage.getTotal());
-
-            }
-            return response;
-        });
-        return ResponseResult.success(convert);
+        return ResponseResult.success(storyManager.pageConvert(pageList));
     }
 
     @PostMapping("create")
     public ResponseResult save(CreateStoryRequest request) {
-        Story story = new Story();
-        story.setStoryAdminId(request.getUserId());
-        story.setStoryName(request.getName());
-        story.setStoryDesc(request.getDesc());
-        story.setStoryCover(request.getCover());
-        story.setStoryType(request.getType());
+        Story story = storyConverter.createStoryRequest2Story(request);
         if (request.getBeginTime() == null) {
             story.setStoryBeginTime(LocalDateTime.now());
         } else {
-//            story.setStoryBeginTime(LocalDateTime.)
+            story.setStoryBeginTime(DateUtil.toLocalDateTime(request.getBeginTime()));
         }
-        story.setStoryCreateTime(LocalDateTime.now());
-        story.setStoryUpdateTime(LocalDateTime.now());
         storyService.create(story);
         return ResponseResult.success();
     }

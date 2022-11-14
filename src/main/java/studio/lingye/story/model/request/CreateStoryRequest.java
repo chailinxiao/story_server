@@ -16,4 +16,6 @@ public class CreateStoryRequest extends BaseRequest {
 
     private Long beginTime;
 
+    private String tagName;
+
 }

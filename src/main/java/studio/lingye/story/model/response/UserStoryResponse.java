@@ -23,9 +23,13 @@ public class UserStoryResponse {
 
     private String storyCover;
 
+    private String storyCode;
+
 
     private Long storyUserNumber;
 
     private List<UserResponse> userList;
+
+    private NoteResponse latestNote;
 
 }

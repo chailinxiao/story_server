@@ -63,15 +63,19 @@ public class CommentController {
      */
     @PostMapping("pageMoreReply")
     public ResponseResult pageMoreReply(PageMoreReplyRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
         QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("comment_type", CommentTypeEnum.COMMENT.getCode());
         queryWrapper.eq("comment_note_id", request.getNoteId());
-        queryWrapper.eq("comment_target_id", request.getNoteId());
+        queryWrapper.eq("comment_target_id", request.getCommentId());
         if (request.getLastId() > 0) {
             queryWrapper.lt("comment_id", request.getLastId());
         }
         queryWrapper.orderByDesc("comment_id");
         queryWrapper.last("limit " + request.getPageSize());
-        List list = noteService.list(queryWrapper);
+        List list = commentService.list(queryWrapper);
         return ResponseResult.success(commentManager.toReplyResponse(list));
     }
 

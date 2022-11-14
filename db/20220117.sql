@@ -63,6 +63,7 @@ create table story (
     story_name varchar(20) not null comment '故事名称',
     story_cover varchar(255) comment '故事封面',
     story_desc varchar(255) comment '故事描述',
+    story_tag_name varchar(50) comment '标签',
     story_begin_time datetime comment '开始时间',
     story_end_time datetime comment '开始时间',
     story_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
