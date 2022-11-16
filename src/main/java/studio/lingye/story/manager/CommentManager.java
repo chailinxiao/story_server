@@ -51,12 +51,15 @@ public class CommentManager {
                 User user = collect.get(e.getCommentUserId());
                 commentResponse.setCommentUserInfo(userConverter.userPo2Response(user));
             }
-            List<Comment> reply = commentService.lambdaQuery()
-                    .eq(Comment::getCommentType, CommentTypeEnum.COMMENT.getCode())
-                    .eq(Comment::getCommentTargetId, e.getCommentId())
-                    .orderByDesc(Comment::getCommentId)
-                    .last("limit 3")
-                    .list();
+            List<Comment> reply = new ArrayList<>();
+            if (commentResponse.getCommentReplyCount() > 0) {
+                reply = commentService.lambdaQuery()
+                        .eq(Comment::getCommentType, CommentTypeEnum.COMMENT.getCode())
+                        .eq(Comment::getCommentTargetId, e.getCommentId())
+                        .orderByDesc(Comment::getCommentId)
+                        .last("limit 3")
+                        .list();
+            }
             commentResponse.setReplyList(toReplyResponse(reply));
             retList.add(commentResponse);
         });

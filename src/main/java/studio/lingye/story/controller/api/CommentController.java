@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.constant.enums.CommentTypeEnum;
+import studio.lingye.story.converter.CommentConverter;
 import studio.lingye.story.manager.CommentManager;
 import studio.lingye.story.model.po.Comment;
 import studio.lingye.story.model.po.Note;
@@ -18,7 +19,6 @@ import studio.lingye.story.service.INoteService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -33,6 +33,9 @@ public class CommentController {
 
     @Autowired
     private CommentManager commentManager;
+
+    @Autowired
+    private CommentConverter commentConverter;
 
     /**
      * 加载更多评论
@@ -90,14 +93,8 @@ public class CommentController {
         if (note == null) {
             return ResponseResult.error(MessageCode.SERVICE_NOTE_NOT_FOUND);
         }
-        Comment comment = new Comment();
-        comment.setCommentContent(request.getContent());
-        comment.setCommentCreateTime(LocalDateTime.now());
-        comment.setCommentUpdateTime(LocalDateTime.now());
-        comment.setCommentUserId(request.getUserId());
-        comment.setCommentNoteId(note.getNoteId());
-        comment.setCommentType(CommentTypeEnum.NOTE.getCode());
-        commentService.save(comment);
+        Comment comment = commentConverter.commentNoteRequest2Comment(request);
+        commentService.commentNote(comment);
         return ResponseResult.success();
     }
 
@@ -115,16 +112,8 @@ public class CommentController {
         if (comment == null) {
             return ResponseResult.error(MessageCode.SERVICE_NOTE_NOT_FOUND);
         }
-        Comment reply = new Comment();
-        reply.setCommentCreateTime(LocalDateTime.now());
-        reply.setCommentUpdateTime(LocalDateTime.now());
-        reply.setCommentUserId(request.getUserId());
-        reply.setCommentNoteId(note.getNoteId());
-        reply.setCommentContent(request.getContent());
-        reply.setCommentType(CommentTypeEnum.COMMENT.getCode());
-        reply.setCommentTargetId(comment.getCommentId());
-        reply.setCommentTargetUserId(comment.getCommentUserId());
-        commentService.save(reply);
+        Comment reply = commentConverter.replyCommentRequest2Comment(request);
+        commentService.replyComment(reply);
         return ResponseResult.success();
     }
 

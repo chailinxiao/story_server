@@ -19,15 +19,12 @@ public class ReplyResponse {
      */
     private String commentContent;
 
+    private Integer commentLikeCount;
+
     /**
      * 创建时间
      */
     private LocalDateTime commentCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime commentUpdateTime;
 
     /**
      * 评论的用户信息
