@@ -20,8 +20,8 @@ public interface CommentConverter {
             @Mapping(target = "commentNoteId", source = "noteId"),
             @Mapping(target = "commentType", expression = "java(studio.lingye.story.constant.enums.CommentTypeEnum.NOTE.getCode())"),
             @Mapping(target = "commentContent", source = "content"),
-            @Mapping(target = "noteCreateTime", expression = "java(java.time.LocalDateTime.now())"),
-            @Mapping(target = "noteUpdateTime", expression = "java(java.time.LocalDateTime.now())")
+            @Mapping(target = "commentCreateTime", expression = "java(java.time.LocalDateTime.now())"),
+            @Mapping(target = "commentUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
     Comment commentNoteRequest2Comment(CommentNoteRequest commentNoteRequest);
 
@@ -32,8 +32,8 @@ public interface CommentConverter {
             @Mapping(target = "commentContent", source = "content"),
             @Mapping(target = "commentTargetId", source = "commentId"),
             @Mapping(target = "commentTargetUserId", source = "targetUserId"),
-            @Mapping(target = "noteCreateTime", expression = "java(java.time.LocalDateTime.now())"),
-            @Mapping(target = "noteUpdateTime", expression = "java(java.time.LocalDateTime.now())")
+            @Mapping(target = "commentCreateTime", expression = "java(java.time.LocalDateTime.now())"),
+            @Mapping(target = "commentUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
     Comment replyCommentRequest2Comment(ReplyCommentRequest replyCommentRequest);
 
