@@ -20,6 +20,7 @@ public interface CommentConverter {
             @Mapping(target = "commentNoteId", source = "noteId"),
             @Mapping(target = "commentType", expression = "java(studio.lingye.story.constant.enums.CommentTypeEnum.NOTE.getCode())"),
             @Mapping(target = "commentContent", source = "content"),
+            @Mapping(target = "commentReplyCount", constant = "0"),
             @Mapping(target = "commentCreateTime", expression = "java(java.time.LocalDateTime.now())"),
             @Mapping(target = "commentUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })

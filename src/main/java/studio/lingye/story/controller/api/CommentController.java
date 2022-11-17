@@ -95,7 +95,7 @@ public class CommentController {
         }
         Comment comment = commentConverter.commentNoteRequest2Comment(request);
         commentService.commentNote(comment);
-        return ResponseResult.success();
+        return ResponseResult.success(commentManager.toCommentResponse(comment));
     }
 
     /**

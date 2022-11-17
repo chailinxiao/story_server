@@ -31,6 +31,23 @@ public class CommentManager {
     @Autowired
     private UserConverter userConverter;
 
+    public CommentResponse toCommentResponse(Comment comment) {
+        CommentResponse commentResponse = commentConverter.comment2Response(comment);
+        User user = userService.getById(comment.getCommentUserId());
+        commentResponse.setCommentUserInfo(userConverter.userPo2Response(user));
+        List<Comment> reply = new ArrayList<>();
+        if (commentResponse.getCommentReplyCount() > 0) {
+            reply = commentService.lambdaQuery()
+                    .eq(Comment::getCommentType, CommentTypeEnum.COMMENT.getCode())
+                    .eq(Comment::getCommentTargetId, comment.getCommentId())
+                    .orderByDesc(Comment::getCommentId)
+                    .last("limit 3")
+                    .list();
+        }
+        commentResponse.setReplyList(toReplyResponse(reply));
+        return commentResponse;
+    }
+
     public List<CommentResponse> toCommentResponse(List<Comment> list) {
         if (CollectionUtils.isEmpty(list)) {
             return Collections.emptyList();

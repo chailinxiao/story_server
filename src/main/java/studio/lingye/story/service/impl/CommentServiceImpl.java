@@ -41,7 +41,7 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
 
             this.lambdaUpdate()
                     .setSql("comment_reply_count=comment_reply_count+1")
-                    .eq(Comment::getCommentTargetId, comment.getCommentTargetId())
+                    .eq(Comment::getCommentId, comment.getCommentTargetId())
                     .update();
         }
         return save;
