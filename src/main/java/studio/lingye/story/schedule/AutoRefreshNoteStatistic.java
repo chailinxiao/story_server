@@ -32,7 +32,6 @@ public class AutoRefreshNoteStatistic {
 
         list.forEach(e -> {
             Integer commentCount = commentService.lambdaQuery()
-                    .eq(Comment::getCommentType, CommentTypeEnum.NOTE.getCode())
                     .eq(Comment::getCommentNoteId, e.getNoteId())
                     .count();
 

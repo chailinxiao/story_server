@@ -83,6 +83,17 @@ public class CommentManager {
         return retList;
     }
 
+    public ReplyResponse toReplyResponse(Comment comment) {
+        ReplyResponse replyResponse = commentConverter.comment2ReplyResponse(comment);
+        User user = userService.getById(comment.getCommentUserId());
+        replyResponse.setCommentUserInfo(userConverter.userPo2Response(user));
+        if (comment.getCommentTargetUserId() != null && comment.getCommentTargetUserId() != comment.getCommentUserId()) {
+            User targetUser = userService.getById(comment.getCommentTargetUserId());
+            replyResponse.setReplyUserInfo(userConverter.userPo2Response(targetUser));
+        }
+        return replyResponse;
+    }
+
     public List<ReplyResponse> toReplyResponse(List<Comment> list) {
         if (CollectionUtils.isEmpty(list)) {
             return Collections.emptyList();
