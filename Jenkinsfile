@@ -21,6 +21,10 @@ node {
       ]]])
     }
 
+    stage("打包") {
+      sh 'mvn clean package -Dmaven.test.skip=true'
+    }
+
     stage("部署") {
       sshCommand(remote: remoteConfig, command: 'for i in {1..5}; do echo -n \"Loop \$i \"; date ; sleep 1; done')
     }
