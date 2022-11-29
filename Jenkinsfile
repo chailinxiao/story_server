@@ -27,8 +27,8 @@ node {
 
     stage("部署") {
       sshPut(remote: remoteConfig, from: 'target/story.prod.jar', into: '/web/java/')
-      
-      sshCommand(remote: remoteConfig, command: 'nohup java -jar /web/java/story.prod.jar -Xms512m -Xmx512m > /web/java/story.prod.log &')
+
+      sshCommand(remote: remoteConfig, command: 'nohup java -jar /web/java/story.prod.jar -Xms512m -Xmx512m > /web/java/story.prod.log 2>&1 &')
     }
 
   }
