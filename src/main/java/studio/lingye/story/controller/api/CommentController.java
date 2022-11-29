@@ -114,7 +114,7 @@ public class CommentController {
         }
         Comment reply = commentConverter.replyCommentRequest2Comment(request);
         commentService.replyComment(reply);
-        return ResponseResult.success();
+        return ResponseResult.success(commentManager.toReplyResponse(reply));
     }
 
 }
