@@ -4,9 +4,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import studio.lingye.story.converter.NoteConverter;
 import studio.lingye.story.converter.StoryConverter;
 import studio.lingye.story.converter.UserConverter;
+import studio.lingye.story.model.po.Collection;
 import studio.lingye.story.model.po.Note;
 import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.po.StoryUser;
@@ -46,9 +48,13 @@ public class StoryManager {
         pageList.getRecords().forEach(e -> {
             storyIdList.add(e.getSuStoryId());
         });
-        List<Story> storyList = storyService.lambdaQuery()
-                .in(Story::getStoryId, storyIdList)
-                .list();
+
+        List<Story> storyList = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(storyIdList)) {
+            storyList = storyService.lambdaQuery()
+                    .in(Story::getStoryId, storyIdList)
+                    .list();
+        }
         Map<Long, Story> collect = storyList.stream().collect(Collectors.toMap(Story::getStoryId, v -> v));
 
         IPage<UserStoryResponse> convert = pageList.convert(e -> {
