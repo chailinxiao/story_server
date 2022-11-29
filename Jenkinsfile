@@ -27,7 +27,8 @@ node {
 
     stage("部署") {
       sshPut(remote: remoteConfig, from: 'target/story.prod.jar', into: '/web/java/')
-      sshCommand(remote: remoteConfig, command: 'for i in {1..5}; do echo -n \"Loop \$i \"; date ; sleep 1; done')
+      
+      sshCommand(remote: remoteConfig, command: 'nohup java -jar /web/java/story.prod.jar -Xms512m -Xmx512m > /web/java/story.prod.log &')
     }
 
   }
