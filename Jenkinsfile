@@ -22,7 +22,7 @@ node {
     }
 
     stage("打包") {
-      sh 'mvn clean package -Dmaven.test.skip=true'
+      sh 'mvn clean package -Dmaven.test.skip=true -Pprod'
     }
 
     stage("部署") {
