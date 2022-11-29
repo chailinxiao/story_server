@@ -8,8 +8,18 @@ spring:
     password: Uz6IQ0plRbxPu7Ho
     host: 39.107.254.52
     port: 6379
+    lettuce:
+      pool:
+        max-active: 8
+        min-idle: 8
+        max-wait: 1000
 sms:
   uni:
     accessId: kFPRBWQETw33xdu6ikLwcHHGR6PKdRnTYFbcaeDdbQ9s1tNxH
     accessSecret: SaUJsLZj5SzuvuonxYVk3YDvk7BMpw
     signature: 柴林枭测试
+oss:
+  qiniu:
+    accessKey: Uee2KCSRSfhzkig8PLF9fHGw8p8R5orma3rx86QF
+    secretKey: ODmie9A4ujYeaZ49zMPhZkbSLtqlTB-aK9e5-BcT
+    bucket: story-lingye
