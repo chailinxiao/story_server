@@ -22,12 +22,13 @@ node {
     }
 
     stage("打包") {
-      sh 'mvn clean package -Dmaven.test.skip=true'
+      sh 'mvn clean package -Dmaven.test.skip=true -Pprod'
     }
 
     stage("部署") {
-      sshPut(remote: remoteConfig, from: 'target/story.jar', into: '/web/java/')
-      sshCommand(remote: remoteConfig, command: 'for i in {1..5}; do echo -n \"Loop \$i \"; date ; sleep 1; done')
+      sshPut(remote: remoteConfig, from: 'target/story.prod.jar', into: '/web/java/')
+      sshCommand(remote: remoteConfig, command: "ps -aux | grep story.prod | grep -v grep | awk '{print \$2}' | xargs kill -9", failOnError: false)
+      sshCommand(remote: remoteConfig, command: 'nohup java -jar /web/java/story.prod.jar -Xms512m -Xmx512m > /web/java/story.prod.log 2>&1 &')
     }
 
   }
