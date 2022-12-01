@@ -65,6 +65,8 @@ public class Note extends Model {
      */
     private Integer noteVisibility;
 
+    private Integer noteTop;
+
     private Integer noteViewCount;
 
     private Integer noteCommentCount;

@@ -52,6 +52,8 @@ public class Story extends Model {
      */
     private String storyCover;
 
+    private Integer storyReadonly;
+
     private LocalDateTime storyBeginTime;
 
     /**

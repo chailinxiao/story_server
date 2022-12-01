@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.annotation.SkipToken;
+import studio.lingye.story.constant.SystemConstant;
 import studio.lingye.story.constant.UniSmsConstant;
 import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.manager.SmsManager;
@@ -70,9 +71,7 @@ public class LoginController {
 
         one = new User();
         one.setUserMobile(mobile);
-        one.setUserCreateTime(LocalDateTime.now());
-        one.setUserUpdateTime(LocalDateTime.now());
-        userService.save(one);
+        userService.register(one);
 
         String generate = tokenManager.generate(one.getUserId());
         LoginResponse response = new LoginResponse();
@@ -111,9 +110,7 @@ public class LoginController {
         if (one == null) {
             one = new User();
             one.setUserMobile(mobile);
-            one.setUserCreateTime(LocalDateTime.now());
-            one.setUserUpdateTime(LocalDateTime.now());
-            userService.save(one);
+            userService.register(one);
         }
         String generate = tokenManager.generate(one.getUserId());
         LoginResponse response = new LoginResponse();

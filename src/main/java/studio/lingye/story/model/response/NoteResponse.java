@@ -42,6 +42,8 @@ public class NoteResponse {
      */
     private Integer noteVisibility;
 
+    private Integer noteTop;
+
     private Integer noteViewCount;
 
     private Integer noteCommentCount;

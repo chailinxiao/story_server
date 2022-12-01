@@ -6,8 +6,12 @@ public interface SystemConstant {
 
     String PARAMS_USER_ID = "userId";
 
-    String SMS_SIGNATURE = "与记";
+    String SMS_SIGNATURE = "轻往";
 
     String REDIS_DELIMITER = ":";
+
+    String EXAMPLE_STORY_CODE = "10000";
+
+    String GEN_AVATAR_API_KEY = "oBNH3lEcJ7T4sR";
 
 }

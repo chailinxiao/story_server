@@ -1,18 +1,24 @@
 package studio.lingye.story.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import studio.lingye.story.constant.enums.LikeTypeEnum;
 import studio.lingye.story.model.po.Like;
 import studio.lingye.story.model.po.Note;
 import studio.lingye.story.mapper.NoteMapper;
 import studio.lingye.story.model.po.Story;
+import studio.lingye.story.model.po.StoryPhoto;
 import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.INoteService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+import studio.lingye.story.service.IStoryPhotoService;
+import studio.lingye.story.service.IStoryService;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * <p>
@@ -27,6 +33,25 @@ public class NoteServiceImpl extends ServiceImpl<NoteMapper, Note> implements IN
 
     @Autowired
     private ILikeService likeService;
+
+    @Autowired
+    private IStoryPhotoService storyPhotoService;
+
+    @Override
+    public boolean publish(Note note, Story story) {
+        boolean b = this.saveOrUpdate(note);
+        if (b && story != null && StringUtils.isNotBlank(note.getNoteImg())) {
+//            List<StoryPhoto> photoList = new ArrayList<>();
+//            StoryPhoto storyPhoto = new StoryPhoto();
+//            storyPhoto.setSpStoryId(story.getStoryId());
+//            storyPhoto.setSpUserId(note.getNoteUserId());
+//            storyPhoto.setSpCreateTime(note.getNoteCreateTime());
+//            storyPhoto.setSpUpdateTime(note.getNoteUpdateTime());
+//            storyPhoto.setSpUrl("http://qn.story.lingye.site/" + key);
+//            photoList.add(storyPhoto);
+        }
+        return b;
+    }
 
     @Override
     public boolean like(Long noteId, Long userId) {

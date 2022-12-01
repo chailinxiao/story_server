@@ -71,6 +71,19 @@ public class StoryController {
     @Autowired
     private QiNiuOssClient qiNiuOssClient;
 
+    @PostMapping("pageMoreSimple")
+    public ResponseResult pageMoreSimple(PageMoreStoryRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
+        IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("su_user_id", request.getUserId());
+        queryWrapper.orderByDesc("su_story_begin_time");
+        IPage<StoryUser> pageList = storyUserService.page(page, queryWrapper);
+        return ResponseResult.success(storyManager.pageConvertSimple(pageList));
+    }
+
     @PostMapping("pageMore")
     public ResponseResult pageMore(PageMoreStoryRequest request) {
         if (request.getLastId() == null) {

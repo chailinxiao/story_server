@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import studio.lingye.story.constant.enums.StoryReadonlyEnum;
 import studio.lingye.story.converter.NoteConverter;
 import studio.lingye.story.converter.StoryConverter;
 import studio.lingye.story.converter.UserConverter;
@@ -42,6 +43,36 @@ public class StoryManager {
 
     @Autowired
     private NoteConverter noteConverter;
+
+    public IPage<UserStoryResponse> pageConvertSimple(IPage<StoryUser> pageList) {
+        Set<Long> storyIdList = new HashSet<>();
+        pageList.getRecords().forEach(e -> {
+            storyIdList.add(e.getSuStoryId());
+        });
+
+        List<Story> storyList = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(storyIdList)) {
+            storyList = storyService.lambdaQuery()
+                    .in(Story::getStoryId, storyIdList)
+                    .list();
+        }
+        Map<Long, Story> collect = storyList.stream().collect(Collectors.toMap(Story::getStoryId, v -> v));
+
+        IPage<UserStoryResponse> convert = pageList.convert(e -> {
+            UserStoryResponse response = storyConverter.storyUserPo2Response(e);
+            // 填充故事信息
+            if (collect.containsKey(e.getSuStoryId())) {
+                Story story = collect.get(e.getSuStoryId());
+                response.setStoryName(story.getStoryName());
+                response.setStoryDesc(story.getStoryDesc());
+                response.setStoryCover(story.getStoryCover());
+                response.setStoryCode(story.getStoryCode());
+            }
+            return response;
+        });
+        return convert;
+    }
+
 
     public IPage<UserStoryResponse> pageConvert(IPage<StoryUser> pageList) {
         Set<Long> storyIdList = new HashSet<>();

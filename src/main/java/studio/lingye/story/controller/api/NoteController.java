@@ -1,20 +1,33 @@
 package studio.lingye.story.controller.api;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
+import studio.lingye.story.constant.enums.LikeTypeEnum;
+import studio.lingye.story.constant.enums.NoteTopEnum;
+import studio.lingye.story.constant.enums.NoteVisibilityEnum;
 import studio.lingye.story.converter.NoteConverter;
+import studio.lingye.story.exception.CodeMessageException;
 import studio.lingye.story.manager.NoteManager;
+import studio.lingye.story.model.po.Like;
 import studio.lingye.story.model.po.Note;
+import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.request.*;
+import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.INoteService;
+import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * <p>
@@ -32,42 +45,120 @@ public class NoteController {
     private INoteService noteService;
 
     @Autowired
+    private ILikeService likeService;
+
+    @Autowired
+    private IStoryService storyService;
+
+    @Autowired
     private NoteManager noteManager;
 
     @Autowired
     private NoteConverter noteConverter;
 
     /**
-     * 下拉刷新数据
+     * 加载广场笔记置顶
      * @param request
      * @return
      */
-    @PostMapping("refreshMore")
-    public ResponseResult refreshMore(RefreshMoreNoteRequest request) {
-        List<Note> list = noteService.lambdaQuery()
-                .gt(Note::getNoteId, request.getFirstId())
-                .eq(request.getTargetId() != null, Note::getNoteUserId, request.getTargetId())
-                .eq(request.getStoryId() != null, Note::getNoteStoryId, request.getStoryId())
-                .orderByDesc(Note::getNoteId)
-                .list();
+    @PostMapping("pageTopPublic")
+    public ResponseResult pageTopPublic(PageMorePublicNoteRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("note_visibility", NoteVisibilityEnum.PUBLIC.getCode());
+        queryWrapper.eq("note_top", NoteTopEnum.PUBLIC.getCode());
+        queryWrapper.lt(request.getLastId() > 0, "note_id", request.getLastId());
+        queryWrapper.orderByDesc("note_id");
+        queryWrapper.last("limit " + request.getPageSize());
+        List list = noteService.list(queryWrapper);
         return ResponseResult.success(noteManager.toNoteResponseList(list, request.getUserId()));
     }
 
     /**
-     * 上拉加载数据
+     * 加载广场笔记
      * @param request
      * @return
      */
-    @PostMapping("pageMore")
-    public ResponseResult pageMore(PageMoreNoteRequest request) {
-        QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.eq(request.getTargetId() != null, "note_user_id", request.getTargetId());
-        if (request.getLastId() > 0) {
-            queryWrapper.lt("note_id", request.getLastId());
+    @PostMapping("pageMorePublic")
+    public ResponseResult pageMorePublic(PageMorePublicNoteRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
         }
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("note_visibility", NoteVisibilityEnum.PUBLIC.getCode());
+        queryWrapper.ne("note_top", NoteTopEnum.PUBLIC.getCode());
+        queryWrapper.lt(request.getLastId() > 0, "note_id", request.getLastId());
         queryWrapper.orderByDesc("note_id");
         queryWrapper.last("limit " + request.getPageSize());
         List list = noteService.list(queryWrapper);
+        return ResponseResult.success(noteManager.toNoteResponseList(list, request.getUserId()));
+    }
+
+    /**
+     * 加载目标用户的笔记
+     * @param request
+     * @return
+     */
+    @PostMapping("pageMoreTarget")
+    public ResponseResult pageMoreTarget(PageMoreTargetNoteRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq(request.getTargetId() != null, "note_user_id", request.getTargetId());
+        queryWrapper.lt(request.getLastId() > 0, "note_id", request.getLastId());
+        queryWrapper.orderByDesc("note_id");
+        queryWrapper.last("limit " + request.getPageSize());
+        List list = noteService.list(queryWrapper);
+        return ResponseResult.success(noteManager.toNoteResponseList(list, request.getUserId()));
+    }
+
+    /**
+     * 加载故事内的笔记
+     * @param request
+     * @return
+     */
+    @PostMapping("pageMoreStory")
+    public ResponseResult pageMoreStory(PageMoreStoryNoteRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("note_story_id", request.getStoryId());
+        queryWrapper.lt(request.getLastId() > 0, "note_id", request.getLastId());
+        queryWrapper.orderByDesc("note_id");
+        queryWrapper.last("limit " + request.getPageSize());
+        List list = noteService.list(queryWrapper);
+        return ResponseResult.success(noteManager.toNoteResponseList(list, request.getUserId()));
+    }
+
+    /**
+     * 加载点赞过的笔记
+     * @param request
+     * @return
+     */
+    @PostMapping("pageMoreLike")
+    public ResponseResult pageMoreLike(PageMoreLikeNoteRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
+        IPage<Like> page = new Page<>(request.getPageNum(), request.getPageSize());
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("like_user_id", request.getUserId());
+        queryWrapper.eq("like_type", LikeTypeEnum.NOTE.getCode());
+        queryWrapper.orderByDesc("like_create_time");
+        IPage<Like> pageList = likeService.page(page, queryWrapper);
+        List<Note> list = new ArrayList<>();
+        List<Like> records = pageList.getRecords();
+        if (!CollectionUtils.isEmpty(records)) {
+            List<Long> noteIdList = new ArrayList<>();
+            records.forEach(e -> {
+                noteIdList.add(e.getLikeTargetId());
+            });
+            list = noteService.lambdaQuery().in(Note::getNoteId, noteIdList).list();
+        }
         return ResponseResult.success(noteManager.toNoteResponseList(list, request.getUserId()));
     }
 
@@ -78,8 +169,25 @@ public class NoteController {
      */
     @PostMapping("publish")
     public ResponseResult publish(PublishNoteRequest request) {
+        Story story = null;
+        if (request.getStoryId() != null) {
+            story = storyService.getById(request.getStoryId());
+            if (Objects.equals(story.getStoryReadonly(), 1)) {
+                throw new CodeMessageException(MessageCode.THIRD_SMS_ERROR);
+            }
+        }
+        if (request.getShowToSquare() == null) {
+            request.setShowToSquare(0);
+        }
         Note note = noteConverter.publishRequest2po(request);
-        noteService.saveOrUpdate(note);
+        if (request.getShowToSquare() == 1) {
+            note.setNoteVisibility(NoteVisibilityEnum.PUBLIC.getCode());
+        } else if (request.getStoryId() != null) {
+            note.setNoteVisibility(NoteVisibilityEnum.STORY.getCode());
+        } else {
+            note.setNoteVisibility(NoteVisibilityEnum.SELF.getCode());
+        }
+        noteService.publish(note, story);
         return ResponseResult.success();
     }
 

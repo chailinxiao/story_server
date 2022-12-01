@@ -14,6 +14,8 @@ import studio.lingye.story.model.po.Story;
  */
 public interface INoteService extends IService<Note> {
 
+    boolean publish(Note note, Story story);
+
     boolean like(Long noteId, Long userId);
 
     boolean unlike(Long noteId, Long userId);

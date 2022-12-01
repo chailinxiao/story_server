@@ -28,7 +28,8 @@ create table note (
     note_content text not null comment '笔记内容',
     note_img varchar(1000) comment '笔记图片',
     note_story_id bigint not null default 0 comment '故事ID',
-    note_visibility int not null default 0 comment '可见度 0-广场 1-故事内',
+    note_visibility int not null default 0 comment '可见度 0-广场 1-故事内 2-自己可见',
+    note_top tinyint not null default 0 comment '置顶 0-否 1-是',
     note_view_count int not null default 0 comment '浏览次数',
     note_comment_count int not null default 0 comment '评论次数',
     note_like_count int not null default 0 comment '点赞次数',
@@ -42,7 +43,7 @@ create table `like` (
     like_type tinyint not null default 0 comment '点赞类型',
     like_target_id bigint not null comment '点赞目标ID',
     like_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
-    like_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
+    like_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间',
 ) comment '点赞表' charset=utf8mb4;
 
 create table comment (
@@ -68,6 +69,7 @@ create table story (
     story_cover varchar(255) comment '故事封面',
     story_desc varchar(255) comment '故事描述',
     story_tag_name varchar(50) comment '标签',
+    story_readonly tinyint not null default 0 comment '是不是只读 0-否 1-是',
     story_begin_time datetime comment '开始时间',
     story_end_time datetime comment '开始时间',
     story_create_time datetime DEFAULT CURRENT_TIMESTAMP comment '创建时间',
@@ -114,3 +116,13 @@ create table story_record_photo (
     srp_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 ) comment '故事记录照片表' charset=utf8mb4;
 
+alter table `like` add unique index uni_like(`like_user_id`, `like_type`, `like_target_id`);
+
+INSERT INTO `user` VALUES (1, '18888888888', NULL, '轻往', 0, 'http://qn.story.lingye.site/avatar/4/1669802332093.jpg', NULL, '2022-11-30 17:56:01', '2022-11-30 17:58:56');
+
+INSERT INTO `story` VALUES (1, 1, '10000', 0, '示例足迹', 'http://qn.story.lingye.site/story/cover/4/1669802721869.jpg', '欢迎来到轻往～', '', '2022-11-30 18:03:06', NULL, '2022-11-30 18:05:29', '2022-11-30 18:35:07');
+
+INSERT INTO `story_user` VALUES (1, 1, 1, '2022-11-30 18:03:06', '2022-11-30 19:40:26', '2022-11-30 19:40:25');
+
+INSERT INTO `note` VALUES (1, 1, 0, '主要功能介绍', '足迹功能：\n记录人生中的大事件\n笔记功能：\n记录分享心得感悟', '[]', 0, 1, 0, 0, 0, 0, '2022-11-30 18:02:50', '2022-11-30 18:02:50');
+INSERT INTO `note` VALUES (2, 1, 0, '足迹功能介绍', '足迹内部可以发布动态，动态中的图片会保存到图片墙。', '[]', 1, 1, 0, 0, 0, 0, '2022-11-30 18:20:20', '2022-11-30 18:20:20');
