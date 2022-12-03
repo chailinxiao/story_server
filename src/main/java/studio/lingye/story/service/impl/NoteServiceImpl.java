@@ -1,9 +1,11 @@
 package studio.lingye.story.service.impl;
 
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import studio.lingye.story.constant.enums.LikeTypeEnum;
+import studio.lingye.story.model.bo.ImageBo;
 import studio.lingye.story.model.po.Like;
 import studio.lingye.story.model.po.Note;
 import studio.lingye.story.mapper.NoteMapper;
@@ -41,14 +43,22 @@ public class NoteServiceImpl extends ServiceImpl<NoteMapper, Note> implements IN
     public boolean publish(Note note, Story story) {
         boolean b = this.saveOrUpdate(note);
         if (b && story != null && StringUtils.isNotBlank(note.getNoteImg())) {
-//            List<StoryPhoto> photoList = new ArrayList<>();
-//            StoryPhoto storyPhoto = new StoryPhoto();
-//            storyPhoto.setSpStoryId(story.getStoryId());
-//            storyPhoto.setSpUserId(note.getNoteUserId());
-//            storyPhoto.setSpCreateTime(note.getNoteCreateTime());
-//            storyPhoto.setSpUpdateTime(note.getNoteUpdateTime());
-//            storyPhoto.setSpUrl("http://qn.story.lingye.site/" + key);
-//            photoList.add(storyPhoto);
+            List<ImageBo> imageBoList = JSON.parseArray(note.getNoteImg(), ImageBo.class);
+            List<StoryPhoto> photoList = new ArrayList<>();
+            imageBoList.forEach(e -> {
+                StoryPhoto storyPhoto = new StoryPhoto();
+                storyPhoto.setSpStoryId(story.getStoryId());
+                storyPhoto.setSpUserId(note.getNoteUserId());
+                storyPhoto.setSpCreateTime(note.getNoteCreateTime());
+                storyPhoto.setSpUpdateTime(note.getNoteUpdateTime());
+                storyPhoto.setSpUrl(e.getUrl());
+                storyPhoto.setSpWidth(e.getWidth());
+                storyPhoto.setSpHeight(e.getHeight());
+                photoList.add(storyPhoto);
+            });
+            if (!photoList.isEmpty()) {
+                storyPhotoService.saveBatch(photoList);
+            }
         }
         return b;
     }
