@@ -108,6 +108,7 @@ public class NoteController {
         }
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq(request.getTargetId() != null, "note_user_id", request.getTargetId());
+        queryWrapper.eq("note_story_id", 0L);
         queryWrapper.lt(request.getLastId() > 0, "note_id", request.getLastId());
         queryWrapper.orderByDesc("note_id");
         queryWrapper.last("limit " + request.getPageSize());

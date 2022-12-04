@@ -11,29 +11,21 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
-import studio.lingye.story.client.oss.ImageResponse;
-import studio.lingye.story.client.oss.QiNiuOssClient;
 import studio.lingye.story.converter.StoryConverter;
 import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.manager.StoryManager;
 import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.po.StoryPhoto;
 import studio.lingye.story.model.po.StoryUser;
-import studio.lingye.story.model.po.User;
 import studio.lingye.story.model.request.*;
 import studio.lingye.story.service.IStoryPhotoService;
 import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.service.IStoryUserService;
 import studio.lingye.story.util.DateUtil;
-import studio.lingye.story.util.MD5Util;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
-import java.io.File;
-import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -68,8 +60,29 @@ public class StoryController {
     @Autowired
     private StoryConverter storyConverter;
 
-    @Autowired
-    private QiNiuOssClient qiNiuOssClient;
+    @PostMapping("pageUser")
+    public ResponseResult listUser(PageStoryUserRequest request) {
+        if (request.getPageNum() == null) {
+            request.setPageNum(1);
+        }
+        Page page = new Page(request.getPageNum(), request.getPageSize());
+        IPage iPage = storyUserService.pageUserListByStoryId(page, request.getStoryId());
+        return ResponseResult.success(userConverter.userPoList2Response(iPage.getRecords()));
+    }
+
+    @PostMapping("pagePhoto")
+    public ResponseResult listPhoto(PageStoryPhotoRequest request) {
+        if (request.getLastId() == null) {
+            request.setLastId(0L);
+        }
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("sp_story_id", request.getStoryId());
+        queryWrapper.lt(request.getLastId() > 0, "sp_id", request.getLastId());
+        queryWrapper.orderByDesc("sp_id");
+        queryWrapper.last("limit " + request.getPageSize());
+        List<StoryPhoto> list = storyPhotoService.list(queryWrapper);
+        return ResponseResult.success(list);
+    }
 
     @PostMapping("pageMoreSimple")
     public ResponseResult pageMoreSimple(PageMoreStoryRequest request) {
@@ -134,20 +147,6 @@ public class StoryController {
         return ResponseResult.success();
     }
 
-    @PostMapping("listUser")
-    public ResponseResult listUser(ListStoryUserRequest request) {
-        List<User> list = storyUserService.findUserListByStoryId(request.getStoryId());
-        return ResponseResult.success(userConverter.userPoList2Response(list));
-    }
-
-    @PostMapping("listPhoto")
-    public ResponseResult listPhoto(ListStoryPhotoRequest request) {
-        List<StoryPhoto> list = storyPhotoService.lambdaQuery()
-                .eq(StoryPhoto::getSpStoryId, request.getStoryId())
-                .list();
-        return ResponseResult.success(list);
-    }
-
     @PostMapping("join")
     public ResponseResult join(JoinStoryRequest request) {
         storyService.join(request.getUserId(), request.getCode());
@@ -157,40 +156,6 @@ public class StoryController {
     @PostMapping("quit")
     public ResponseResult quit(QuitStoryRequest request) {
         storyService.quit(request.getStoryId(), request.getUserId());
-        return ResponseResult.success();
-    }
-
-    @PostMapping("addPhoto")
-    public ResponseResult addPhoto(AddStoryPhotoRequest request) throws IOException {
-        List<StoryPhoto> photoList = new ArrayList<>();
-        for (MultipartFile multipartFile : request.getFiles()) {
-            String filePath = System.getProperty("java.io.tmpdir");
-            File tmpFile = new File(filePath, multipartFile.getOriginalFilename());
-            try {
-                if (tmpFile.isFile() && tmpFile.exists()) {
-                    tmpFile.delete();
-                }
-                multipartFile.transferTo(tmpFile);
-            } catch (IOException exception) {
-
-            }
-            String fileMD5 = MD5Util.MD5File(tmpFile);
-            String key = "story/" + request.getStoryId() + "/" + fileMD5 + ".jpg";
-            ImageResponse imageResponse = qiNiuOssClient.uploadImage(key, tmpFile);
-
-            StoryPhoto storyPhoto = new StoryPhoto();
-            photoList.add(storyPhoto);
-            storyPhoto.setSpStoryId(request.getStoryId());
-            storyPhoto.setSpUserId(request.getUserId());
-            storyPhoto.setSpCreateTime(LocalDateTime.now());
-            storyPhoto.setSpUpdateTime(LocalDateTime.now());
-            storyPhoto.setSpMd5(fileMD5);
-            storyPhoto.setSpSize(multipartFile.getSize());
-            storyPhoto.setSpWidth(imageResponse.getWidth());
-            storyPhoto.setSpHeight(imageResponse.getHeight());
-            storyPhoto.setSpUrl("http://qn.story.lingye.site/" + key);
-        }
-        storyService.addPhoto(request.getUserId(), request.getStoryId(), photoList);
         return ResponseResult.success();
     }
 

@@ -1,8 +1,8 @@
 package studio.lingye.story.model.request;
 
-import studio.lingye.story.model.request.base.BaseRequest;
+import studio.lingye.story.model.request.base.BasePageRequest;
 
-public class ListStoryPhotoRequest extends BaseRequest {
+public class PageStoryPhotoRequest extends BasePageRequest {
 
     private Long storyId;
 

@@ -12,6 +12,7 @@ import studio.lingye.story.annotation.SkipToken;
 import studio.lingye.story.constant.UniSmsConstant;
 import studio.lingye.story.manager.SmsManager;
 import studio.lingye.story.model.po.User;
+import studio.lingye.story.model.request.ForgetPasswordRequest;
 import studio.lingye.story.model.request.base.BaseRequest;
 import studio.lingye.story.model.request.ChangeMobileRequest;
 import studio.lingye.story.model.request.SetPasswordRequest;
@@ -41,15 +42,34 @@ public class UserController {
     private SmsManager smsManager;
 
     /**
-     * 设置密码
+     * 发送忘记密码短信
      * @param request
      * @return
      */
-    @PostMapping("setPassword")
-    public ResponseResult<Void> setPassword(SetPasswordRequest request) {
-        User user = userService.getById(request.getUserId());
-        if (user == null) {
+    @PostMapping("forget/sms")
+    public ResponseResult<Void> forgetSms(BaseRequest request) {
+        User one = userService.getById(request.getUserId());
+        if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        smsManager.sendVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, one.getUserMobile());
+        return ResponseResult.success();
+    }
+
+    /**
+     * 忘记密码
+     * @param request
+     * @return
+     */
+    @PostMapping("forget")
+    public ResponseResult<Void> forget(ForgetPasswordRequest request) {
+        User one = userService.getById(request.getUserId());
+        if (one == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        boolean b = smsManager.checkVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, one.getUserMobile(), request.getCode());
+        if (!b) {
+            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
         }
         boolean update = userService.lambdaUpdate()
                 .set(User::getUserPassword, DigestUtils.md5Hex(request.getPassword()))
@@ -62,7 +82,6 @@ public class UserController {
     }
 
     @PostMapping("/changeMobile/sms")
-    @SkipToken
     public ResponseResult<Void> registerSms(String mobile) {
         User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
         if (one != null) {
