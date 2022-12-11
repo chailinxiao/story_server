@@ -14,6 +14,8 @@ import studio.lingye.story.util.MessageCode;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -37,9 +39,9 @@ public class SmsManager {
         String code = RandomStringUtils.randomNumeric(6);
         logger.info("sendVerifySms templateId: {}, mobile: {}, code: {}", templateId, mobile, code);
         // 发送短信
-//        Map<String, String> templateData = new HashMap<>();
-//        templateData.put("code", code);
-//        uniSmsClient.templateSend(mobile, templateId, templateData);
+        Map<String, String> templateData = new HashMap<>();
+        templateData.put("code", code);
+        uniSmsClient.templateSend(mobile, templateId, templateData);
         // 记录key
         String codeKey = SmsCacheConstant.getCodeKey(templateId, code);
         stringRedisTemplate.opsForValue().set(codeKey, mobile, SmsCacheConstant.CODE_EXPIRED, TimeUnit.SECONDS);
