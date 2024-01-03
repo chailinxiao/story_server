@@ -80,6 +80,12 @@
 			<version>2.0.20.graal</version>
 		</dependency>
 
+		<dependency>
+			<groupId>com.luhuiguo</groupId>
+			<artifactId>aspose-pdf</artifactId>
+			<version>23.1</version>
+		</dependency>
+
 		<!--自动生成代码用-->
 		<dependency>
 			<groupId>org.projectlombok</groupId>

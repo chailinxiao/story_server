@@ -3,10 +3,12 @@ package studio.lingye.story.controller.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.additional.query.impl.LambdaQueryChainWrapper;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -84,29 +86,16 @@ public class StoryController {
         return ResponseResult.success(list);
     }
 
-    @PostMapping("pageMoreSimple")
-    public ResponseResult pageMoreSimple(PageMoreStoryRequest request) {
-        if (request.getLastId() == null) {
-            request.setLastId(0L);
-        }
-        IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
-        QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.eq("su_user_id", request.getUserId());
-        queryWrapper.orderByDesc("su_story_begin_time");
-        IPage<StoryUser> pageList = storyUserService.page(page, queryWrapper);
-        return ResponseResult.success(storyManager.pageConvertSimple(pageList));
-    }
-
     @PostMapping("pageMore")
     public ResponseResult pageMore(PageMoreStoryRequest request) {
         if (request.getLastId() == null) {
             request.setLastId(0L);
         }
         IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
-        QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.eq("su_user_id", request.getUserId());
-        queryWrapper.orderByDesc("su_story_begin_time");
-        IPage<StoryUser> pageList = storyUserService.page(page, queryWrapper);
+        LambdaQueryChainWrapper<StoryUser> queryWrapper = storyUserService.lambdaQuery();
+        queryWrapper.eq(StoryUser::getSuUserId, request.getUserId());
+        queryWrapper.orderByDesc(StoryUser::getSuStoryBeginTime);
+        IPage<StoryUser> pageList = queryWrapper.page(page);
         return ResponseResult.success(storyManager.pageConvert(pageList));
     }
 
@@ -147,9 +136,17 @@ public class StoryController {
         return ResponseResult.success();
     }
 
+    @GetMapping("search")
+    public ResponseResult search(SearchStoryRequest request) {
+        List<Story> list = storyService.lambdaQuery()
+                .eq(Story::getStoryCode, request.getCode())
+                .list();
+        return ResponseResult.success(storyManager.storyListConvert(list));
+    }
+
     @PostMapping("join")
     public ResponseResult join(JoinStoryRequest request) {
-        storyService.join(request.getUserId(), request.getCode());
+        storyService.join(request.getUserId(), request.getStoryId());
         return ResponseResult.success();
     }
 

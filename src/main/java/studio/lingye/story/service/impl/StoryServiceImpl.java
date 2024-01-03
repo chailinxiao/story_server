@@ -55,8 +55,8 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
     }
 
     @Override
-    public boolean join(Long userId, String storyCode) {
-        Story story = super.lambdaQuery().eq(Story::getStoryCode, storyCode).one();
+    public boolean join(Long userId, Long storyId) {
+        Story story = super.getById(storyId);
         if (story == null) {
             throw new CodeMessageException(MessageCode.SERVICE_ERROR);
         }

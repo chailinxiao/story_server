@@ -6,16 +6,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-public class UserStoryResponse {
+public class StoryResponse {
 
-    private Long suStoryId;
-
-    private Long suUserId;
-
-    private LocalDateTime suStoryBeginTime;
-
-    private LocalDateTime suCreateTime;
-
+    private Long storyId;
 
     private String storyName;
 
@@ -25,11 +18,12 @@ public class UserStoryResponse {
 
     private String storyCode;
 
+    private LocalDateTime storyBeginTime;
 
-    private Long storyUserNumber;
+    private Long userNumber;
 
     private List<UserResponse> userList;
 
-    private NoteResponse latestNote;
+    private Integer noteNumber;
 
 }

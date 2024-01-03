@@ -37,8 +37,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         user.setUserCreateTime(LocalDateTime.now());
         user.setUserUpdateTime(LocalDateTime.now());
         boolean save = this.save(user);
-        if (save) {
-            storyService.join(user.getUserId(), SystemConstant.EXAMPLE_STORY_CODE);
-        }
+//        if (save) {
+//            storyService.join(user.getUserId(), SystemConstant.EXAMPLE_STORY_CODE);
+//        }
     }
 }
