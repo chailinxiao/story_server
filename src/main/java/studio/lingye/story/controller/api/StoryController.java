@@ -113,21 +113,21 @@ public class StoryController {
 
     @PostMapping("update")
     public ResponseResult update(UpdateStoryRequest request) {
-        Story story = storyService.getById(request.getStoryId());
+        Story story = storyService.getById(request.getId());
         if (story == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }
         Story forUpdate = new Story();
-        forUpdate.setStoryId(request.getStoryId());
+        forUpdate.setStoryId(request.getId());
         forUpdate.setStoryUpdateTime(LocalDateTime.now());
-        if (StringUtils.isNotBlank(request.getStoryName())) {
-            forUpdate.setStoryName(request.getStoryName());
+        if (StringUtils.isNotBlank(request.getName())) {
+            forUpdate.setStoryName(request.getName());
         }
-        if (StringUtils.isNotBlank(request.getStoryDesc())) {
-            forUpdate.setStoryDesc(request.getStoryDesc());
+        if (StringUtils.isNotBlank(request.getDesc())) {
+            forUpdate.setStoryDesc(request.getDesc());
         }
-        if (StringUtils.isNotBlank(request.getStoryCover())) {
-            forUpdate.setStoryCover(request.getStoryCover());
+        if (StringUtils.isNotBlank(request.getCover())) {
+            forUpdate.setStoryCover(request.getCover());
         }
         boolean update = storyService.updateById(forUpdate);
         if (!update) {

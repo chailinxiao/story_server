@@ -6,12 +6,18 @@ import studio.lingye.story.model.request.base.BaseRequest;
 @Data
 public class UpdateStoryRequest extends BaseRequest {
 
-    private Long storyId;
+    private Long id;
 
-    private String storyDesc;
+    private String cover;
 
-    private String storyName;
+    private Integer type;
 
-    private String storyCover;
+    private String name;
+
+    private String desc;
+
+    private Long beginTime;
+
+    private String tagName;
 
 }

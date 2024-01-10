@@ -3,6 +3,7 @@ package studio.lingye.story.controller.api;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +26,7 @@ import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -189,6 +191,31 @@ public class NoteController {
             note.setNoteVisibility(NoteVisibilityEnum.SELF.getCode());
         }
         noteService.publish(note, story);
+        return ResponseResult.success();
+    }
+
+    @PostMapping("update")
+    public ResponseResult update(UpdateNoteRequest request) {
+        Note note = noteService.getById(request.getId());
+        if (note == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        Note forUpdate = new Note();
+        forUpdate.setNoteId(request.getId());
+        forUpdate.setNoteUpdateTime(LocalDateTime.now());
+        if (StringUtils.isNotBlank(request.getTitle())) {
+            forUpdate.setNoteTitle(request.getTitle());
+        }
+        if (StringUtils.isNotBlank(request.getContent())) {
+            forUpdate.setNoteContent(request.getContent());
+        }
+        if (StringUtils.isNotBlank(request.getImg())) {
+            forUpdate.setNoteImg(request.getImg());
+        }
+        boolean update = noteService.updateById(forUpdate);
+        if (!update) {
+            return ResponseResult.error(MessageCode.SERVICE_ERROR);
+        }
         return ResponseResult.success();
     }
 
