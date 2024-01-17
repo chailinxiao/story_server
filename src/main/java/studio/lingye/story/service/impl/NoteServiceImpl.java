@@ -10,16 +10,13 @@ import studio.lingye.story.model.po.Like;
 import studio.lingye.story.model.po.Note;
 import studio.lingye.story.mapper.NoteMapper;
 import studio.lingye.story.model.po.Story;
-import studio.lingye.story.model.po.StoryPhoto;
 import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.INoteService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import studio.lingye.story.service.IStoryPhotoService;
-import studio.lingye.story.service.IStoryService;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,26 +38,15 @@ public class NoteServiceImpl extends ServiceImpl<NoteMapper, Note> implements IN
 
     @Override
     public boolean publish(Note note, Story story) {
+        note.setNoteImg(processImageBo(note.getNoteImg()));
         boolean b = this.saveOrUpdate(note);
-        if (b && story != null && StringUtils.isNotBlank(note.getNoteImg())) {
-            List<ImageBo> imageBoList = JSON.parseArray(note.getNoteImg(), ImageBo.class);
-            List<StoryPhoto> photoList = new ArrayList<>();
-            imageBoList.forEach(e -> {
-                StoryPhoto storyPhoto = new StoryPhoto();
-                storyPhoto.setSpStoryId(story.getStoryId());
-                storyPhoto.setSpUserId(note.getNoteUserId());
-                storyPhoto.setSpCreateTime(note.getNoteCreateTime());
-                storyPhoto.setSpUpdateTime(note.getNoteUpdateTime());
-                storyPhoto.setSpUrl(e.getUrl());
-                storyPhoto.setSpWidth(e.getWidth());
-                storyPhoto.setSpHeight(e.getHeight());
-                photoList.add(storyPhoto);
-            });
-            if (!photoList.isEmpty()) {
-                storyPhotoService.saveBatch(photoList);
-            }
-        }
         return b;
+    }
+
+    @Override
+    public boolean update(Note note) {
+        note.setNoteImg(processImageBo(note.getNoteImg()));
+        return this.updateById(note);
     }
 
     @Override
@@ -95,6 +81,19 @@ public class NoteServiceImpl extends ServiceImpl<NoteMapper, Note> implements IN
                     .update();
         }
         return remove;
+    }
+
+    private String processImageBo(String imgStr) {
+        if (StringUtils.isBlank(imgStr)) {
+            return null;
+        }
+        List<ImageBo> imageBoList = JSON.parseArray(imgStr, ImageBo.class);
+        imageBoList.forEach(e -> {
+            if (StringUtils.isBlank(e.getThumbnail())) {
+                e.setThumbnail(e.getUrl() + "?/0/w/200/h/200");
+            }
+        });
+        return JSON.toJSONString(imageBoList);
     }
 
 }

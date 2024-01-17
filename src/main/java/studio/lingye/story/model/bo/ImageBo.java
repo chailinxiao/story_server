@@ -7,8 +7,12 @@ public class ImageBo {
 
     private String url;
 
+    private String thumbnail;
+
     private Integer width;
 
     private Integer height;
+
+    private Integer size;
 
 }

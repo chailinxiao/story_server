@@ -212,7 +212,7 @@ public class NoteController {
         if (StringUtils.isNotBlank(request.getImg())) {
             forUpdate.setNoteImg(request.getImg());
         }
-        boolean update = noteService.updateById(forUpdate);
+        boolean update = noteService.update(forUpdate);
         if (!update) {
             return ResponseResult.error(MessageCode.SERVICE_ERROR);
         }

@@ -16,6 +16,8 @@ public interface INoteService extends IService<Note> {
 
     boolean publish(Note note, Story story);
 
+    boolean update(Note note);
+
     boolean like(Long noteId, Long userId);
 
     boolean unlike(Long noteId, Long userId);
