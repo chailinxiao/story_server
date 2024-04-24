@@ -26,4 +26,6 @@ public class StoryResponse {
 
     private Integer noteNumber;
 
+    private Integer albumNumber;
+
 }

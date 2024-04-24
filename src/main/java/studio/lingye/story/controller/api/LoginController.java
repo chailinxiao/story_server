@@ -59,7 +59,7 @@ public class LoginController {
      */
     @PostMapping("register")
     @SkipToken
-    public ResponseResult<Void> register(String mobile, String code) {
+    public ResponseResult<LoginResponse> register(String mobile, String code) {
         boolean b = smsManager.checkVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile, code);
         if (!b) {
             return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
@@ -101,7 +101,7 @@ public class LoginController {
      */
     @PostMapping("login")
     @SkipToken
-    public ResponseResult<Void> login(String mobile, String code) {
+    public ResponseResult<LoginResponse> login(String mobile, String code) {
         boolean b = smsManager.checkVerifySms(UniSmsConstant.LOGIN_TEMPLATE_ID, mobile, code);
         if (!b) {
             return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
@@ -128,7 +128,7 @@ public class LoginController {
      */
     @PostMapping("loginByPwd")
     @SkipToken
-    public ResponseResult<Void> loginByPwd(String mobile, String password) {
+    public ResponseResult<LoginResponse> loginByPwd(String mobile, String password) {
         User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
         if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);

@@ -7,12 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import studio.lingye.story.converter.StoryConverter;
 import studio.lingye.story.converter.UserConverter;
-import studio.lingye.story.model.po.Note;
-import studio.lingye.story.model.po.Story;
-import studio.lingye.story.model.po.StoryUser;
-import studio.lingye.story.model.po.User;
+import studio.lingye.story.model.po.*;
 import studio.lingye.story.model.response.StoryResponse;
 import studio.lingye.story.model.response.UserResponse;
+import studio.lingye.story.service.IAlbumService;
 import studio.lingye.story.service.INoteService;
 import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.service.IStoryUserService;
@@ -31,6 +29,9 @@ public class StoryManager {
 
     @Autowired
     private INoteService noteService;
+
+    @Autowired
+    private IAlbumService albumService;
 
     @Autowired
     private StoryConverter storyConverter;
@@ -84,6 +85,11 @@ public class StoryManager {
                 .eq(Note::getNoteStoryId, story.getStoryId())
                 .count();
         response.setNoteNumber(noteNumber);
+        // 填充相册信息
+        Integer albumNumber = albumService.lambdaQuery()
+                .eq(Album::getAlbumStoryId, story.getStoryId())
+                .count();
+        response.setAlbumNumber(albumNumber);
         return response;
     }
 
