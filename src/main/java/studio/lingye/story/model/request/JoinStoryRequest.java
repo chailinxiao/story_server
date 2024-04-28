@@ -8,4 +8,6 @@ public class JoinStoryRequest extends BaseRequest {
 
     private Long storyId;
 
+    private String storyCode;
+
 }

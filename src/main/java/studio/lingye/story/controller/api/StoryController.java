@@ -20,6 +20,8 @@ import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.po.StoryPhoto;
 import studio.lingye.story.model.po.StoryUser;
 import studio.lingye.story.model.request.*;
+import studio.lingye.story.model.response.StoryResponse;
+import studio.lingye.story.model.response.UserResponse;
 import studio.lingye.story.service.IStoryPhotoService;
 import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.service.IStoryUserService;
@@ -63,7 +65,7 @@ public class StoryController {
     private StoryConverter storyConverter;
 
     @PostMapping("pageUser")
-    public ResponseResult listUser(PageStoryUserRequest request) {
+    public ResponseResult<List<UserResponse>> listUser(PageStoryUserRequest request) {
         if (request.getPageNum() == null) {
             request.setPageNum(1);
         }
@@ -73,7 +75,7 @@ public class StoryController {
     }
 
     @PostMapping("pagePhoto")
-    public ResponseResult listPhoto(PageStoryPhotoRequest request) {
+    public ResponseResult<List<StoryPhoto>> listPhoto(PageStoryPhotoRequest request) {
         if (request.getLastId() == null) {
             request.setLastId(0L);
         }
@@ -87,7 +89,7 @@ public class StoryController {
     }
 
     @PostMapping("pageMore")
-    public ResponseResult pageMore(PageMoreStoryRequest request) {
+    public ResponseResult<IPage<StoryResponse>> pageMore(PageMoreStoryRequest request) {
         if (request.getLastId() == null) {
             request.setLastId(0L);
         }
@@ -100,7 +102,7 @@ public class StoryController {
     }
 
     @PostMapping("create")
-    public ResponseResult save(CreateStoryRequest request) {
+    public ResponseResult<Void> save(CreateStoryRequest request) {
         Story story = storyConverter.createStoryRequest2Story(request);
         if (request.getBeginTime() == null) {
             story.setStoryBeginTime(LocalDateTime.now());
@@ -112,7 +114,7 @@ public class StoryController {
     }
 
     @PostMapping("update")
-    public ResponseResult update(UpdateStoryRequest request) {
+    public ResponseResult<Void> update(UpdateStoryRequest request) {
         Story story = storyService.getById(request.getId());
         if (story == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
@@ -137,7 +139,7 @@ public class StoryController {
     }
 
     @GetMapping("search")
-    public ResponseResult search(SearchStoryRequest request) {
+    public ResponseResult<List<StoryResponse>> search(SearchStoryRequest request) {
         List<Story> list = storyService.lambdaQuery()
                 .eq(Story::getStoryCode, request.getCode())
                 .list();
@@ -145,13 +147,17 @@ public class StoryController {
     }
 
     @PostMapping("join")
-    public ResponseResult join(JoinStoryRequest request) {
-        storyService.join(request.getUserId(), request.getStoryId());
+    public ResponseResult<Void> join(JoinStoryRequest request) {
+        Story story = storyService.lambdaQuery().eq(Story::getStoryCode, request.getStoryCode()).one();
+        if (story == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        storyService.join(request.getUserId(), story.getStoryId());
         return ResponseResult.success();
     }
 
     @PostMapping("quit")
-    public ResponseResult quit(QuitStoryRequest request) {
+    public ResponseResult<Void> quit(QuitStoryRequest request) {
         storyService.quit(request.getStoryId(), request.getUserId());
         return ResponseResult.success();
     }
