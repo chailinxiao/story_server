@@ -1,24 +1,21 @@
 package studio.lingye.story.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import studio.lingye.story.exception.CodeMessageException;
 import studio.lingye.story.model.po.Story;
 import studio.lingye.story.mapper.StoryMapper;
-import studio.lingye.story.model.po.StoryPhoto;
 import studio.lingye.story.model.po.StoryUser;
-import studio.lingye.story.service.IStoryPhotoService;
 import studio.lingye.story.service.IStoryService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import studio.lingye.story.service.IStoryUserService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.NumUtil;
-import studio.lingye.story.util.ResponseResult;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Date;
 
 /**
  * <p>
@@ -34,9 +31,6 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
     @Autowired
     private IStoryUserService storyUserService;
 
-    @Autowired
-    private IStoryPhotoService storyPhotoService;
-
     @Transactional
     @Override
     public boolean create(Story story) {
@@ -48,7 +42,11 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
         storyUser.setSuCreateTime(LocalDateTime.now());
         storyUser.setSuCreateTime(LocalDateTime.now());
         storyUserService.save(storyUser);
-        String code = story.getStoryId() + story.getStoryAdminId() + NumUtil.randomNumStr(3);
+
+        Date now = new Date();
+        long sourceCode = Long.parseLong( story.getStoryAdminId() + now.getTime() / 1000 + "");
+        String code = NumUtil.customBase(sourceCode);
+
         story.setStoryCode(code);
         super.saveOrUpdate(story);
         return save;
@@ -59,6 +57,11 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
         Story story = super.getById(storyId);
         if (story == null) {
             throw new CodeMessageException(MessageCode.SERVICE_ERROR);
+        }
+        QueryWrapper<StoryUser> storyUserQueryWrapper = new QueryWrapper<>();
+        int count = storyUserService.count(storyUserQueryWrapper);
+        if (count > 0) {
+            throw new CodeMessageException(MessageCode.STORY_USER_EXIST);
         }
         StoryUser storyUser = new StoryUser();
         storyUser.setSuStoryId(story.getStoryId());
@@ -81,9 +84,4 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
         return storyUserService.removeById(storyUser.getSuId());
     }
 
-
-    @Override
-    public boolean addPhoto(Long userId, Long storyId, List<StoryPhoto> photoList) {
-        return storyPhotoService.saveBatch(photoList);
-    }
 }

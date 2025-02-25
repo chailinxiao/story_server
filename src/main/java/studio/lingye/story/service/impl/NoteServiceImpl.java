@@ -14,7 +14,6 @@ import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.INoteService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
-import studio.lingye.story.service.IStoryPhotoService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,9 +31,6 @@ public class NoteServiceImpl extends ServiceImpl<NoteMapper, Note> implements IN
 
     @Autowired
     private ILikeService likeService;
-
-    @Autowired
-    private IStoryPhotoService storyPhotoService;
 
     @Override
     public boolean publish(Note note, Story story) {

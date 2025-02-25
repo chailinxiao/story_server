@@ -29,6 +29,8 @@ public enum MessageCode {
 
     SERVICE_NOTE_NOT_FOUND(40001, "笔记不存在"),
 
+    STORY_USER_EXIST(51001, "已经加入该事件了"),
+
     /**
      * 大于90000,系统错误
      */
