@@ -1,13 +1,13 @@
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://10.3.246.123:3305/user
-    username: java
-    password: z226java
+    url: jdbc:mysql://192.168.9.183:3306/test_clx?serverTimezone=UTC&useUnicode=true&characterEncoding=utf8&useSSL=false
+    username: root
+    password: fengxing
   redis:
-    host: 10.3.246.187
-    port: 16379
-    password: perfectworld
+    host: 192.168.9.183
+    port: 6379
+    password:
     database: 2
     lettuce:
       pool:
@@ -23,3 +23,4 @@ oss:
   qiniu:
     accessKey: Uee2KCSRSfhzkig8PLF9fHGw8p8R5orma3rx86QF
     secretKey: ODmie9A4ujYeaZ49zMPhZkbSLtqlTB-aK9e5-BcT
+    bucket: story-lingye

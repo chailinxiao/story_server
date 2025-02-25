@@ -22,14 +22,15 @@ import java.util.List;
 @Service
 public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser> implements IStoryUserService {
 
+    /**
+     * 分页查询故事成员
+     * @param page
+     * @param storyId
+     * @return
+     */
     @Override
-    public List<User> findUserListByStoryId(Long storyId) {
-        return this.baseMapper.findUserListByStoryId(storyId);
-    }
-
-    @Override
-    public IPage<User> pageUserListByStoryId(IPage<User> page, Long storyId) {
-        return this.baseMapper.pageUserListByStoryId(page, storyId);
+    public IPage<User> pageByStoryId(IPage<User> page, Long storyId) {
+        return this.baseMapper.pageByStoryId(page, storyId);
     }
 
 }

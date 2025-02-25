@@ -4,7 +4,7 @@ import lombok.Data;
 import studio.lingye.story.model.request.base.BaseRequest;
 
 @Data
-public class UpdateAlbumRequest extends BaseRequest {
+public class UpdateStoryAlbumRequest extends BaseRequest {
 
     private Long id;
 

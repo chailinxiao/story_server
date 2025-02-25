@@ -18,14 +18,15 @@ import java.util.List;
  */
 public interface StoryUserMapper extends BaseMapper<StoryUser> {
 
+    /**
+     * 分页查询故事成员
+     * @param page
+     * @param storyId
+     * @return
+     */
     @Select(" SELECT u.* " +
             " FROM story_user su left join user u on su.su_user_id = u.user_id " +
             " WHERE su.su_story_id = #{storyId} ")
-    List<User> findUserListByStoryId(Long storyId);
-
-    @Select(" SELECT u.* " +
-            " FROM story_user su left join user u on su.su_user_id = u.user_id " +
-            " WHERE su.su_story_id = #{storyId} ")
-    IPage<User> pageUserListByStoryId(IPage<User> page, Long storyId);
+    IPage<User> pageByStoryId(IPage<User> page, Long storyId);
 
 }

@@ -17,8 +17,12 @@ import java.util.List;
  */
 public interface IStoryUserService extends IService<StoryUser> {
 
-    List<User> findUserListByStoryId(Long storyId);
-
-    IPage<User> pageUserListByStoryId(IPage<User> page, Long storyId);
+    /**
+     * 分页查询故事成员
+     * @param page
+     * @param storyId
+     * @return
+     */
+    IPage<User> pageByStoryId(IPage<User> page, Long storyId);
 
 }

@@ -1,11 +1,16 @@
 package studio.lingye.story.model.request.base;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
 public class BasePageRequest extends BaseRequest {
 
     private Integer pageNum;
 
     private Integer pageSize;
 
+    @Getter
     private Long lastId;
 
     public Integer getPageNum() {
@@ -15,10 +20,6 @@ public class BasePageRequest extends BaseRequest {
         return pageNum;
     }
 
-    public void setPageNum(Integer pageNum) {
-        this.pageNum = pageNum;
-    }
-
     public Integer getPageSize() {
         if (pageSize == null) {
             return 1;
@@ -26,15 +27,4 @@ public class BasePageRequest extends BaseRequest {
         return pageSize;
     }
 
-    public void setPageSize(Integer pageSize) {
-        this.pageSize = pageSize;
-    }
-
-    public Long getLastId() {
-        return lastId;
-    }
-
-    public void setLastId(Long lastId) {
-        this.lastId = lastId;
-    }
 }

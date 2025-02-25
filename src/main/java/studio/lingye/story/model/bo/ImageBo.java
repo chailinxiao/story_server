@@ -5,6 +5,8 @@ import lombok.Data;
 @Data
 public class ImageBo {
 
+    private Long id;
+
     private String url;
 
     private String thumbnail;

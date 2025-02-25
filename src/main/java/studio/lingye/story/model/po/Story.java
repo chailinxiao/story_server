@@ -1,12 +1,11 @@
 package studio.lingye.story.model.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
 import com.baomidou.mybatisplus.annotation.TableId;
 import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.experimental.Accessors;
+import studio.lingye.story.model.po.base.BaseEntity;
 
 /**
  * <p>
@@ -18,10 +17,7 @@ import lombok.experimental.Accessors;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@Accessors(chain = true)
-public class Story extends Model {
-
-    private static final long serialVersionUID = 1L;
+public class Story extends BaseEntity {
 
     /**
      * 故事ID
@@ -39,12 +35,24 @@ public class Story extends Model {
      */
     private String storyName;
 
+    /**
+     * 故事要求码
+     */
     private String storyCode;
 
+    /**
+     * 故事类型
+     */
     private Integer storyType;
 
+    /**
+     * 故事标签名称
+     */
     private String storyTagName;
 
+    /**
+     * 故事描述
+     */
     private String storyDesc;
 
     /**
@@ -52,8 +60,14 @@ public class Story extends Model {
      */
     private String storyCover;
 
+    /**
+     * 故事是否只读
+     */
     private Integer storyReadonly;
 
+    /**
+     * 故事开始事件
+     */
     private LocalDateTime storyBeginTime;
 
     /**
