@@ -66,7 +66,7 @@ public class StoryManager {
 
     public StoryResponse story2Detail(Story story) {
         // 填充用户信息
-        IPage<User> userIPage = storyUserService.pageByStoryId(new Page<>(1, 3), story.getStoryId());
+        IPage<User> userIPage = storyUserService.pageByStoryId(new Page<>(1, 4), story.getStoryId());
         IPage<UserResponse> userResponseIPage = userIPage.convert(user -> userConverter.userPo2Response(user));
         // 填充相册信息
         QueryWrapper<StoryAlbum> storyAlbumQueryWrapper = new QueryWrapper<>();

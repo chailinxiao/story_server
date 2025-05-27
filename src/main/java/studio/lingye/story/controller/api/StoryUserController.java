@@ -65,7 +65,7 @@ public class StoryUserController {
      */
     @PostMapping("quit")
     public ResponseResult<Void> quit(QuitStoryRequest request) {
-        storyService.quit(request.getStoryId(), request.getUserId());
+        storyService.quit(request.getUserId(), request.getStoryId());
         return ResponseResult.success();
     }
 
