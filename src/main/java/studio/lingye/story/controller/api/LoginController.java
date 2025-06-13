@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.annotation.SkipToken;
-import studio.lingye.story.constant.SystemConstant;
 import studio.lingye.story.constant.UniSmsConstant;
 import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.manager.SmsManager;
@@ -16,8 +15,6 @@ import studio.lingye.story.model.response.LoginResponse;
 import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
-
-import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("api")
@@ -43,7 +40,7 @@ public class LoginController {
     @PostMapping("/register/sms")
     @SkipToken
     public ResponseResult<Void> registerSms(String mobile) {
-        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        User one = userService.getUniqueUser(mobile);
         if (one != null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
         }
@@ -64,7 +61,7 @@ public class LoginController {
         if (!b) {
             return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
         }
-        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        User one = userService.getUniqueUser(mobile);
         if (one != null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
         }
@@ -106,7 +103,7 @@ public class LoginController {
         if (!b) {
             return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
         }
-        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        User one = userService.getUniqueUser(mobile);
         if (one == null) {
             one = new User();
             one.setUserMobile(mobile);
@@ -129,7 +126,7 @@ public class LoginController {
     @PostMapping("loginByPwd")
     @SkipToken
     public ResponseResult<LoginResponse> loginByPwd(String mobile, String password) {
-        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        User one = userService.getUniqueUser(mobile);
         if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }
@@ -152,7 +149,7 @@ public class LoginController {
     @PostMapping("forget/sms")
     @SkipToken
     public ResponseResult<Void> forgetSms(String mobile) {
-        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        User one = userService.getUniqueUser(mobile);
         if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }
@@ -169,7 +166,7 @@ public class LoginController {
     @PostMapping("forget/check")
     @SkipToken
     public ResponseResult<Void> forgetCheck(String mobile, String code) {
-        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        User one = userService.getUniqueUser(mobile);
         if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }
@@ -189,7 +186,7 @@ public class LoginController {
     @PostMapping("forget")
     @SkipToken
     public ResponseResult<Void> forget(String mobile, String password) {
-        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
+        User one = userService.getUniqueUser(mobile);
         if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }

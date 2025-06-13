@@ -14,4 +14,6 @@ public interface SystemConstant {
 
     String GEN_AVATAR_API_KEY = "oBNH3lEcJ7T4sR";
 
+    String DEFAULT_AVATAR = "http://qn.story.lingye.site/user_avatar.jpg";
+
 }

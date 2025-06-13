@@ -13,6 +13,18 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IUserService extends IService<User> {
 
+    User getUniqueUser(String mobile);
+
+    /**
+     * 注册用户
+     * @param user
+     */
     void register(User user);
+
+    /**
+     * 注销用户
+     * @param user
+     */
+    void revoke(User user);
 
 }

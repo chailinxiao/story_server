@@ -56,6 +56,11 @@ public class User extends BaseEntity {
     private String userBrief;
 
     /**
+     * 是否删除
+     */
+    private Integer isDelete;
+
+    /**
      * 创建时间
      */
     private LocalDateTime userCreateTime;

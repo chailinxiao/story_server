@@ -8,14 +8,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
-import studio.lingye.story.annotation.SkipToken;
 import studio.lingye.story.constant.UniSmsConstant;
 import studio.lingye.story.manager.SmsManager;
 import studio.lingye.story.model.po.User;
 import studio.lingye.story.model.request.ForgetPasswordRequest;
 import studio.lingye.story.model.request.base.BaseRequest;
 import studio.lingye.story.model.request.ChangeMobileRequest;
-import studio.lingye.story.model.request.SetPasswordRequest;
 import studio.lingye.story.model.request.UpdateUserInfoRequest;
 import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.MessageCode;
@@ -156,6 +154,24 @@ public class UserController {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }
         return ResponseResult.success(user);
+    }
+
+    /**
+     * 注销
+     * @param request
+     * @return
+     */
+    @PostMapping("revoke")
+    public ResponseResult<Void> revoke(ForgetPasswordRequest request) {
+        User one = userService.getById(request.getUserId());
+        if (one == null) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        if (!DigestUtils.md5Hex(request.getPassword()).equals(one.getUserPassword())) {
+            return ResponseResult.error(MessageCode.SERVICE_USER_PASSWORD_ERROR);
+        }
+        userService.revoke(one);
+        return ResponseResult.success();
     }
 
 }
