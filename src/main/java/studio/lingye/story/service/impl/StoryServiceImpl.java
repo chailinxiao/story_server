@@ -59,6 +59,8 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
             throw new CodeMessageException(MessageCode.SERVICE_ERROR);
         }
         QueryWrapper<StoryUser> storyUserQueryWrapper = new QueryWrapper<>();
+        storyUserQueryWrapper.lambda().eq(StoryUser::getSuStoryId, storyId);
+        storyUserQueryWrapper.lambda().eq(StoryUser::getSuUserId, userId);
         int count = storyUserService.count(storyUserQueryWrapper);
         if (count > 0) {
             throw new CodeMessageException(MessageCode.STORY_USER_EXIST);
