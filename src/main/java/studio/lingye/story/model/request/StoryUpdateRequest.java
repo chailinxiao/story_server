@@ -4,7 +4,9 @@ import lombok.Data;
 import studio.lingye.story.model.request.base.BaseRequest;
 
 @Data
-public class CreateStoryRequest extends BaseRequest {
+public class StoryUpdateRequest extends BaseRequest {
+
+    private Long id;
 
     private String cover;
 

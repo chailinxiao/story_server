@@ -9,9 +9,12 @@ import org.springframework.util.CollectionUtils;
 import studio.lingye.story.converter.StoryConverter;
 import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.model.po.*;
+import studio.lingye.story.model.request.StoryUserPageMoreUserRequest;
 import studio.lingye.story.model.response.StoryResponse;
+import studio.lingye.story.model.response.StoryUserResponse;
 import studio.lingye.story.model.response.UserResponse;
 import studio.lingye.story.service.*;
+import studio.lingye.story.util.ResponseResult;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -66,16 +69,20 @@ public class StoryManager {
 
     public StoryResponse story2Detail(Story story) {
         // 填充用户信息
-        IPage<User> userIPage = storyUserService.pageByStoryId(new Page<>(1, 4), story.getStoryId());
-        IPage<UserResponse> userResponseIPage = userIPage.convert(user -> userConverter.userPo2Response(user));
+        StoryUserPageMoreUserRequest storyUserPageMoreUserRequest = new StoryUserPageMoreUserRequest();
+        storyUserPageMoreUserRequest.setStoryId(story.getStoryId());
+        storyUserPageMoreUserRequest.setPageNum(1);
+        storyUserPageMoreUserRequest.setPageSize(4);
+        ResponseResult<IPage<StoryUserResponse>> iPageResponseResult = storyUserService.pageMoreUser(storyUserPageMoreUserRequest);
+        IPage<StoryUserResponse> data = iPageResponseResult.getData();
         // 填充相册信息
         QueryWrapper<StoryAlbum> storyAlbumQueryWrapper = new QueryWrapper<>();
         storyAlbumQueryWrapper.lambda().eq(StoryAlbum::getSaStoryId, story.getStoryId());
         int albumNumber = storyAlbumService.count(storyAlbumQueryWrapper);
         // 组装返回
         StoryResponse response = storyConverter.storyPo2Response(story);
-        response.setUserList(userResponseIPage.getRecords());
-        response.setUserNumber(userResponseIPage.getTotal());
+        response.setUserList(data.getRecords());
+        response.setUserNumber(data.getTotal());
         response.setAlbumNumber(albumNumber);
         return response;
     }

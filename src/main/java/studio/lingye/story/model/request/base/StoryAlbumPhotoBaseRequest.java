@@ -5,8 +5,8 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class BaseStoryRequest extends BaseRequest {
+public class StoryAlbumPhotoBaseRequest extends StoryAlbumBaseRequest {
 
-    private Long storyId;
+    private Long sapId;
 
 }

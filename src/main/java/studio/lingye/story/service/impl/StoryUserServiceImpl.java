@@ -1,15 +1,39 @@
 package studio.lingye.story.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.CollectionUtils;
+import studio.lingye.story.converter.StoryUserConverter;
+import studio.lingye.story.exception.CodeMessageException;
+import studio.lingye.story.manager.StoryManager;
+import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.po.StoryUser;
 import studio.lingye.story.mapper.StoryUserMapper;
 import studio.lingye.story.model.po.User;
+import studio.lingye.story.model.request.StoryUserJoinRequest;
+import studio.lingye.story.model.request.StoryUserPageMoreStoryRequest;
+import studio.lingye.story.model.request.StoryUserPageMoreUserRequest;
+import studio.lingye.story.model.request.StoryUserQuitRequest;
+import studio.lingye.story.model.response.StoryResponse;
+import studio.lingye.story.model.response.StoryUserResponse;
+import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.service.IStoryUserService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
+import studio.lingye.story.service.IUserService;
+import studio.lingye.story.util.MessageCode;
+import studio.lingye.story.util.ResponseResult;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -22,15 +46,99 @@ import java.util.List;
 @Service
 public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser> implements IStoryUserService {
 
-    /**
-     * 分页查询故事成员
-     * @param page
-     * @param storyId
-     * @return
-     */
+    @Autowired
+    private IStoryService storyService;
+
+    @Autowired
+    private IUserService userService;
+
+    @Autowired
+    private StoryManager storyManager;
+
+    @Autowired
+    private StoryUserConverter storyUserConverter;
+
     @Override
-    public IPage<User> pageByStoryId(IPage<User> page, Long storyId) {
-        return this.baseMapper.pageByStoryId(page, storyId);
+    public ResponseResult<IPage<StoryResponse>> pageMoreStory(StoryUserPageMoreStoryRequest request) {
+        IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
+        QueryWrapper<StoryUser> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
+        queryWrapper.lambda().in(CollUtil.isNotEmpty(request.getRoleTypes()), StoryUser::getSuRole, request.getRoleTypes());
+        if (request.getEngagementStart() != null && request.getEngagementEnd() != null) {
+            queryWrapper.lambda().between(StoryUser::getSuEngagement, request.getEngagementStart(), request.getEngagementEnd());
+        }
+        queryWrapper.lambda().orderByDesc(StoryUser::getSuStoryBeginTime);
+        IPage<StoryUser> pageList = this.getBaseMapper().selectPage(page, queryWrapper);
+        IPage<StoryResponse> storyResponseIPage = storyManager.storyUser2DetailPage(pageList);
+        return ResponseResult.success(storyResponseIPage);
+    }
+
+    @Override
+    public ResponseResult<IPage<StoryUserResponse>> pageMoreUser(StoryUserPageMoreUserRequest request) {
+        // 分页查询用户
+        Page<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
+        QueryWrapper<StoryUser> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
+        queryWrapper.lambda().orderByDesc(StoryUser::getSuCreateTime);
+        IPage<StoryUser> iPage = this.getBaseMapper().selectPage(page, queryWrapper);
+        // 查询用户详细信息
+        Set<Long> collect = iPage.getRecords().stream().map(StoryUser::getSuUserId).collect(Collectors.toSet());
+        Map<Long, User> userMap;
+        if (!CollectionUtils.isEmpty(collect)) {
+            QueryWrapper<User> userQueryWrapper = new QueryWrapper<>();
+            userQueryWrapper.lambda().in(User::getUserId, collect);
+            List<User> users = userService.getBaseMapper().selectList(userQueryWrapper);
+            userMap = users.stream().collect(Collectors.toMap(User::getUserId, Function.identity()));
+        } else {
+            userMap = new HashMap<>();
+        }
+        IPage<StoryUserResponse> convert = iPage.convert(e -> {
+            StoryUserResponse response = storyUserConverter.entity2Response(e);
+            if (userMap.containsKey(e.getSuUserId())) {
+                User user = userMap.get(e.getSuUserId());
+                response.setUserAvatar(user.getUserAvatar());
+                response.setUserName(user.getUserName());
+            }
+            return response;
+        });
+        return ResponseResult.success(convert);
+    }
+
+    @Override
+    public ResponseResult<Void> join(StoryUserJoinRequest request) {
+        Story story = storyService.getById(request.getStoryId());
+        if (story == null) {
+            throw new CodeMessageException(MessageCode.STORY_NOT_FOUND);
+        }
+        QueryWrapper<StoryUser> storyUserQueryWrapper = new QueryWrapper<>();
+        storyUserQueryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
+        storyUserQueryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
+        int count = this.count(storyUserQueryWrapper);
+        if (count > 0) {
+            throw new CodeMessageException(MessageCode.STORY_USER_EXIST);
+        }
+        StoryUser storyUser = new StoryUser();
+        storyUser.setSuStoryId(story.getStoryId());
+        storyUser.setSuUserId(request.getUserId());
+        storyUser.setSuRole(request.getSuRole());
+        storyUser.setSuEngagement(request.getSuEngagement());
+        storyUser.setSuStoryBeginTime(story.getStoryBeginTime());
+        storyUser.setSuCreateTime(LocalDateTime.now());
+        storyUser.setSuCreateTime(LocalDateTime.now());
+        this.save(storyUser);
+        return ResponseResult.success();
+    }
+
+    @Override
+    public ResponseResult<Void> quit(StoryUserQuitRequest request) {
+        QueryWrapper<StoryUser> storyUserQueryWrapper = new QueryWrapper<>();
+        storyUserQueryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
+        storyUserQueryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
+        StoryUser storyUser = this.getOne(storyUserQueryWrapper);
+        if (storyUser != null) {
+            this.removeById(storyUser.getSuId());
+        }
+        return ResponseResult.success();
     }
 
 }

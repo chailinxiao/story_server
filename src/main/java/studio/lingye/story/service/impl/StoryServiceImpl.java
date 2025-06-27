@@ -52,38 +52,4 @@ public class StoryServiceImpl extends ServiceImpl<StoryMapper, Story> implements
         return save;
     }
 
-    @Override
-    public boolean join(Long userId, Long storyId) {
-        Story story = super.getById(storyId);
-        if (story == null) {
-            throw new CodeMessageException(MessageCode.SERVICE_ERROR);
-        }
-        QueryWrapper<StoryUser> storyUserQueryWrapper = new QueryWrapper<>();
-        storyUserQueryWrapper.lambda().eq(StoryUser::getSuStoryId, storyId);
-        storyUserQueryWrapper.lambda().eq(StoryUser::getSuUserId, userId);
-        int count = storyUserService.count(storyUserQueryWrapper);
-        if (count > 0) {
-            throw new CodeMessageException(MessageCode.STORY_USER_EXIST);
-        }
-        StoryUser storyUser = new StoryUser();
-        storyUser.setSuStoryId(story.getStoryId());
-        storyUser.setSuUserId(userId);
-        storyUser.setSuStoryBeginTime(story.getStoryBeginTime());
-        storyUser.setSuCreateTime(LocalDateTime.now());
-        storyUser.setSuCreateTime(LocalDateTime.now());
-        return storyUserService.save(storyUser);
-    }
-
-    @Override
-    public boolean quit(Long userId, Long storyId) {
-        StoryUser storyUser = storyUserService.lambdaQuery()
-                .eq(StoryUser::getSuStoryId, storyId)
-                .eq(StoryUser::getSuUserId, userId)
-                .one();
-        if (storyUser == null) {
-            return true;
-        }
-        return storyUserService.removeById(storyUser.getSuId());
-    }
-
 }

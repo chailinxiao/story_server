@@ -7,17 +7,15 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import studio.lingye.story.converter.StoryAlbumConverter;
 import studio.lingye.story.manager.StoryAlbumManager;
 import studio.lingye.story.model.bo.ImageBo;
 import studio.lingye.story.model.po.StoryAlbum;
 import studio.lingye.story.model.po.StoryAlbumPhoto;
 import studio.lingye.story.model.request.*;
-import studio.lingye.story.model.request.base.BaseStoryAlbumPhotoRequest;
-import studio.lingye.story.model.request.base.BaseStoryAlbumRequest;
+import studio.lingye.story.model.request.base.StoryAlbumPhotoBaseRequest;
+import studio.lingye.story.model.request.base.StoryAlbumBaseRequest;
 import studio.lingye.story.model.response.StoryAlbumResponse;
 import studio.lingye.story.service.IStoryAlbumPhotoService;
 import studio.lingye.story.service.IStoryAlbumService;
@@ -47,7 +45,7 @@ public class StoryAlbumController {
     /**
      * 加载故事内的相册
      */
-    @PostMapping("pageAlbum")
+    @GetMapping("pageAlbum")
     public ResponseResult<IPage<StoryAlbumResponse>> pageAlbum(PageStoryAlbumRequest request) {
         if (request.getLastId() == null) {
             request.setLastId(0L);
@@ -64,8 +62,8 @@ public class StoryAlbumController {
     /**
      * 相册详情
      */
-    @PostMapping("detail")
-    public ResponseResult<StoryAlbumResponse> detail(BaseStoryAlbumRequest request) {
+    @GetMapping("detail")
+    public ResponseResult<StoryAlbumResponse> detail(StoryAlbumBaseRequest request) {
         StoryAlbum storyAlbum = storyAlbumService.getById(request.getSaId());
         return ResponseResult.success(storyAlbumManager.storyAlbum2Detail(storyAlbum));
     }
@@ -98,7 +96,7 @@ public class StoryAlbumController {
     /**
      * 更新相册
      */
-    @PostMapping("update")
+    @PutMapping("update")
     public ResponseResult<Void> update(UpdateStoryAlbumRequest request) {
         StoryAlbum storyAlbum = storyAlbumService.getById(request.getId());
         if (storyAlbum == null) {
@@ -120,8 +118,8 @@ public class StoryAlbumController {
     /**
      * 删除相册
      */
-    @PostMapping("remove")
-    public ResponseResult<Void> remove(BaseStoryAlbumRequest request) {
+    @DeleteMapping("remove")
+    public ResponseResult<Void> remove(StoryAlbumBaseRequest request) {
         StoryAlbum storyAlbum = storyAlbumService.getById(request.getSaId());
         if (storyAlbum == null) {
             return ResponseResult.error(MessageCode.SERVICE_NOTE_NOT_FOUND);
@@ -133,8 +131,8 @@ public class StoryAlbumController {
     /**
      * 设置为封面
      */
-    @PostMapping("setCover")
-    public ResponseResult<StoryAlbumResponse> setCover(BaseStoryAlbumPhotoRequest request) {
+    @PutMapping("setCover")
+    public ResponseResult<StoryAlbumResponse> setCover(StoryAlbumPhotoBaseRequest request) {
         StoryAlbumPhoto storyAlbumPhoto = storyAlbumPhotoService.getById(request.getSapId());
 
         StoryAlbum forUpdate = new StoryAlbum();
@@ -153,15 +151,15 @@ public class StoryAlbumController {
     /**
      * 删除照片
      */
-    @PostMapping("removePhoto")
-    public ResponseResult<StoryAlbumResponse> removePhoto(BaseStoryAlbumPhotoRequest request) {
+    @DeleteMapping("removePhoto")
+    public ResponseResult<StoryAlbumResponse> removePhoto(StoryAlbumPhotoBaseRequest request) {
         storyAlbumPhotoService.removeById(request.getSapId());
         StoryAlbum storyAlbum = storyAlbumService.getById(request.getSaId());
         return ResponseResult.success(storyAlbumManager.storyAlbum2Detail(storyAlbum));
     }
 
-    @PostMapping("appendPhoto")
-    public ResponseResult<StoryAlbumResponse> appendPhoto(AppendPhotoRequest request) {
+    @PutMapping("appendPhoto")
+    public ResponseResult<StoryAlbumResponse> appendPhoto(AppendPhotoBaseRequest request) {
         StoryAlbum storyAlbum = storyAlbumService.getById(request.getSaId());
 
         List<ImageBo> imageBoList = JSON.parseArray(request.getImg(), ImageBo.class);

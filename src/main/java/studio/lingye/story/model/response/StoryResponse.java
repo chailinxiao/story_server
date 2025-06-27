@@ -22,7 +22,7 @@ public class StoryResponse {
 
     private Long userNumber;
 
-    private List<UserResponse> userList;
+    private List<StoryUserResponse> userList;
 
     private Integer noteNumber;
 

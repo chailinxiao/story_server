@@ -32,51 +32,51 @@ public class LoginController {
     @Autowired
     private UserConverter userConverter;
 
-    /**
-     * 发送登录短信验证码
-     * @param mobile
-     * @return
-     */
-    @PostMapping("/register/sms")
-    @SkipToken
-    public ResponseResult<Void> registerSms(String mobile) {
-        User one = userService.getUniqueUser(mobile);
-        if (one != null) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
-        }
-        smsManager.sendVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile);
-        return ResponseResult.success();
-    }
-
-    /**
-     * 短信验证码登录
-     * @param mobile
-     * @param code
-     * @return
-     */
-    @PostMapping("register")
-    @SkipToken
-    public ResponseResult<LoginResponse> register(String mobile, String code) {
-        boolean b = smsManager.checkVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile, code);
-        if (!b) {
-            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
-        }
-        User one = userService.getUniqueUser(mobile);
-        if (one != null) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
-        }
-
-        one = new User();
-        one.setUserMobile(mobile);
-        userService.register(one);
-
-        String generate = tokenManager.generate(one.getUserId());
-        LoginResponse response = new LoginResponse();
-        response.setToken(generate);
-        response.setUserId(one.getUserId());
-        response.setUser(userConverter.userPo2Response(one));
-        return ResponseResult.success(response);
-    }
+//    /**
+//     * 发送登录短信验证码
+//     * @param mobile
+//     * @return
+//     */
+//    @PostMapping("/register/sms")
+//    @SkipToken
+//    public ResponseResult<Void> registerSms(String mobile) {
+//        User one = userService.getUniqueUser(mobile);
+//        if (one != null) {
+//            return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
+//        }
+//        smsManager.sendVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile);
+//        return ResponseResult.success();
+//    }
+//
+//    /**
+//     * 短信验证码登录
+//     * @param mobile
+//     * @param code
+//     * @return
+//     */
+//    @PostMapping("register")
+//    @SkipToken
+//    public ResponseResult<LoginResponse> register(String mobile, String code) {
+//        boolean b = smsManager.checkVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile, code);
+//        if (!b) {
+//            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
+//        }
+//        User one = userService.getUniqueUser(mobile);
+//        if (one != null) {
+//            return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
+//        }
+//
+//        one = new User();
+//        one.setUserMobile(mobile);
+//        userService.register(one);
+//
+//        String generate = tokenManager.generate(one.getUserId());
+//        LoginResponse response = new LoginResponse();
+//        response.setToken(generate);
+//        response.setUserId(one.getUserId());
+//        response.setUser(userConverter.userPo2Response(one));
+//        return ResponseResult.success(response);
+//    }
 
     /**
      * 发送登录短信验证码
@@ -141,60 +141,60 @@ public class LoginController {
         return ResponseResult.success(response);
     }
 
-    /**
-     * 发送忘记密码短信验证码
-     * @param mobile
-     * @return
-     */
-    @PostMapping("forget/sms")
-    @SkipToken
-    public ResponseResult<Void> forgetSms(String mobile) {
-        User one = userService.getUniqueUser(mobile);
-        if (one == null) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
-        }
-        smsManager.sendVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile);
-        return ResponseResult.success();
-    }
-
-    /**
-     * 忘记密码
-     * @param mobile
-     * @param code
-     * @return
-     */
-    @PostMapping("forget/check")
-    @SkipToken
-    public ResponseResult<Void> forgetCheck(String mobile, String code) {
-        User one = userService.getUniqueUser(mobile);
-        if (one == null) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
-        }
-        boolean b = smsManager.checkVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile, code);
-        if (!b) {
-            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
-        }
-        return ResponseResult.success();
-    }
-
-    /**
-     * 忘记密码
-     * @param mobile
-     * @param password
-     * @return
-     */
-    @PostMapping("forget")
-    @SkipToken
-    public ResponseResult<Void> forget(String mobile, String password) {
-        User one = userService.getUniqueUser(mobile);
-        if (one == null) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
-        }
-        userService.lambdaUpdate()
-                .set(User::getUserPassword, DigestUtils.md5Hex(password))
-                .eq(User::getUserId, one.getUserId())
-                .update();
-        return ResponseResult.success();
-    }
+//    /**
+//     * 发送忘记密码短信验证码
+//     * @param mobile
+//     * @return
+//     */
+//    @PostMapping("forget/sms")
+//    @SkipToken
+//    public ResponseResult<Void> forgetSms(String mobile) {
+//        User one = userService.getUniqueUser(mobile);
+//        if (one == null) {
+//            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+//        }
+//        smsManager.sendVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile);
+//        return ResponseResult.success();
+//    }
+//
+//    /**
+//     * 忘记密码
+//     * @param mobile
+//     * @param code
+//     * @return
+//     */
+//    @PostMapping("forget/check")
+//    @SkipToken
+//    public ResponseResult<Void> forgetCheck(String mobile, String code) {
+//        User one = userService.getUniqueUser(mobile);
+//        if (one == null) {
+//            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+//        }
+//        boolean b = smsManager.checkVerifySms(UniSmsConstant.FORGET_TEMPLATE_ID, mobile, code);
+//        if (!b) {
+//            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
+//        }
+//        return ResponseResult.success();
+//    }
+//
+//    /**
+//     * 忘记密码
+//     * @param mobile
+//     * @param password
+//     * @return
+//     */
+//    @PostMapping("forget")
+//    @SkipToken
+//    public ResponseResult<Void> forget(String mobile, String password) {
+//        User one = userService.getUniqueUser(mobile);
+//        if (one == null) {
+//            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
+//        }
+//        userService.lambdaUpdate()
+//                .set(User::getUserPassword, DigestUtils.md5Hex(password))
+//                .eq(User::getUserId, one.getUserId())
+//                .update();
+//        return ResponseResult.success();
+//    }
 
 }

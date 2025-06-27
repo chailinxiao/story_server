@@ -3,11 +3,8 @@ package studio.lingye.story.controller.api;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
-import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.constant.UniSmsConstant;
 import studio.lingye.story.manager.SmsManager;
 import studio.lingye.story.model.po.User;
@@ -44,7 +41,7 @@ public class UserController {
      * @param request
      * @return
      */
-    @PostMapping("forget/sms")
+    @GetMapping("forget/sms")
     public ResponseResult<Void> forgetSms(BaseRequest request) {
         User one = userService.getById(request.getUserId());
         if (one == null) {
@@ -59,7 +56,7 @@ public class UserController {
      * @param request
      * @return
      */
-    @PostMapping("forget")
+    @PutMapping("forget")
     public ResponseResult<Void> forget(ForgetPasswordRequest request) {
         User one = userService.getById(request.getUserId());
         if (one == null) {
@@ -79,7 +76,7 @@ public class UserController {
         return ResponseResult.success();
     }
 
-    @PostMapping("/changeMobile/sms")
+    @GetMapping("/changeMobile/sms")
     public ResponseResult<Void> registerSms(String mobile) {
         User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
         if (one != null) {
@@ -94,7 +91,7 @@ public class UserController {
      * @param request
      * @return
      */
-    @PostMapping("changeMobile")
+    @PutMapping("changeMobile")
     public ResponseResult<Void> changeMobile(ChangeMobileRequest request) {
         boolean b = smsManager.checkVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, request.getMobile(), request.getCode());
         if (!b) {
@@ -119,7 +116,7 @@ public class UserController {
      * @param request
      * @return
      */
-    @PostMapping("update")
+    @PutMapping("update")
     public ResponseResult<Void> update(UpdateUserInfoRequest request) {
         User user = userService.getById(request.getUserId());
         if (user == null) {
@@ -161,7 +158,7 @@ public class UserController {
      * @param request
      * @return
      */
-    @PostMapping("revoke")
+    @DeleteMapping("revoke")
     public ResponseResult<Void> revoke(ForgetPasswordRequest request) {
         User one = userService.getById(request.getUserId());
         if (one == null) {

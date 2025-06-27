@@ -1,5 +1,8 @@
 package studio.lingye.story.util;
 
+import lombok.Getter;
+
+@Getter
 public enum MessageCode {
 
     SUCCESS(0, "成功"),
@@ -31,6 +34,8 @@ public enum MessageCode {
 
     STORY_USER_EXIST(51001, "已经加入该事件了"),
 
+    STORY_NOT_FOUND(51002, "事件不存在"),
+
     /**
      * 大于90000,系统错误
      */
@@ -41,21 +46,13 @@ public enum MessageCode {
      */
     HTTP_CODE_BASE(100000, "");
 
-    private int code;
+    private final int code;
 
-    private String message;
+    private final String message;
 
     MessageCode(int code, String message) {
         this.code = code;
         this.message = message;
-    }
-
-    public int getCode() {
-        return code;
-    }
-
-    public String getMessage() {
-        return message;
     }
 
     public static MessageCode getEnum(int code) {

@@ -1,6 +1,5 @@
 package studio.lingye.story.controller.api;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,7 +30,7 @@ public class FeedbackController {
     private FeedbackConverter feedbackConverter;
 
     @PostMapping("save")
-    public ResponseResult save(SaveFeedbackRequest request) {
+    public ResponseResult<Void> save(SaveFeedbackRequest request) {
         Feedback feedback = feedbackConverter.saveRequest2po(request);
         feedbackService.save(feedback);
         return ResponseResult.success();

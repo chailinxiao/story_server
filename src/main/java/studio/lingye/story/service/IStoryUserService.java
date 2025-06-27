@@ -3,9 +3,10 @@ package studio.lingye.story.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import studio.lingye.story.model.po.StoryUser;
 import com.baomidou.mybatisplus.extension.service.IService;
-import studio.lingye.story.model.po.User;
-
-import java.util.List;
+import studio.lingye.story.model.request.*;
+import studio.lingye.story.model.response.StoryResponse;
+import studio.lingye.story.model.response.StoryUserResponse;
+import studio.lingye.story.util.ResponseResult;
 
 /**
  * <p>
@@ -18,11 +19,31 @@ import java.util.List;
 public interface IStoryUserService extends IService<StoryUser> {
 
     /**
-     * 分页查询故事成员
-     * @param page
-     * @param storyId
+     * 分页查询用户的事件
+     * @param request
      * @return
      */
-    IPage<User> pageByStoryId(IPage<User> page, Long storyId);
+    ResponseResult<IPage<StoryResponse>> pageMoreStory(StoryUserPageMoreStoryRequest request);
+
+    /**
+     * 分页查询用户列表
+     * @param request
+     * @return
+     */
+    ResponseResult<IPage<StoryUserResponse>> pageMoreUser(StoryUserPageMoreUserRequest request);
+
+    /**
+     * 加入事件
+     * @param request
+     * @return
+     */
+    ResponseResult<Void> join(StoryUserJoinRequest request);
+
+    /**
+     * 退出事件
+     * @param request
+     * @return
+     */
+    ResponseResult<Void> quit(StoryUserQuitRequest request);
 
 }

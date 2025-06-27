@@ -1,31 +1,21 @@
 package studio.lingye.story.controller.api;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.additional.query.impl.LambdaQueryChainWrapper;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
-import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.converter.StoryConverter;
 import studio.lingye.story.manager.StoryManager;
 import studio.lingye.story.model.po.Story;
-import studio.lingye.story.model.po.StoryUser;
 import studio.lingye.story.model.request.*;
-import studio.lingye.story.model.request.base.BaseStoryRequest;
 import studio.lingye.story.model.response.StoryResponse;
 import studio.lingye.story.service.IStoryService;
-import studio.lingye.story.service.IStoryUserService;
 import studio.lingye.story.util.DateUtil;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * <p>
@@ -43,53 +33,33 @@ public class StoryController {
     private IStoryService storyService;
 
     @Autowired
-    private IStoryUserService storyUserService;
-
-    @Autowired
     private StoryManager storyManager;
 
     @Autowired
     private StoryConverter storyConverter;
 
     /**
-     * 加载更多事件
-     * @param request
-     * @return
-     */
-    @PostMapping("pageMore")
-    public ResponseResult<IPage<StoryResponse>> pageMore(PageMoreStoryRequest request) {
-        if (request.getLastId() == null) {
-            request.setLastId(0L);
-        }
-        IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
-        LambdaQueryChainWrapper<StoryUser> queryWrapper = storyUserService.lambdaQuery();
-        queryWrapper.eq(StoryUser::getSuUserId, request.getUserId());
-        queryWrapper.orderByDesc(StoryUser::getSuStoryBeginTime);
-        IPage<StoryUser> pageList = queryWrapper.page(page);
-        return ResponseResult.success(storyManager.storyUser2DetailPage(pageList));
-    }
-
-    /**
-     * 搜索
-     * @param request
-     * @return
-     */
-    @GetMapping("pageSearch")
-    public ResponseResult<List<StoryResponse>> pageSearch(PageSearchStoryRequest request) {
-        QueryWrapper<Story> storyQueryWrapper = new QueryWrapper<>();
-        storyQueryWrapper.lambda().eq(Story::getStoryCode, request.getCode());
-        List<Story> list = storyService.list(storyQueryWrapper);
-        return ResponseResult.success(storyManager.story2DetailList(list));
-    }
-
-    /**
      * 详情
      * @param request
      * @return
      */
-    @PostMapping("detail")
-    public ResponseResult<StoryResponse> detail(BaseStoryRequest request) {
+    @GetMapping("detail")
+    public ResponseResult<StoryResponse> detail(StoryDetailRequest request) {
         Story story = storyService.getById(request.getStoryId());
+        return ResponseResult.success(storyManager.story2Detail(story));
+    }
+
+    /**
+     * 根据事件码查找
+     */
+    @GetMapping("detailByCode")
+    public ResponseResult<StoryResponse> detailByCode(StoryDetailRequest request) {
+        QueryWrapper<Story> storyQueryWrapper = new QueryWrapper<>();
+        storyQueryWrapper.lambda().eq(Story::getStoryCode, request.getStoryCode());
+        Story story = storyService.getBaseMapper().selectOne(storyQueryWrapper);
+        if (story == null) {
+            return ResponseResult.error(MessageCode.STORY_NOT_FOUND);
+        }
         return ResponseResult.success(storyManager.story2Detail(story));
     }
 
@@ -99,7 +69,7 @@ public class StoryController {
      * @return
      */
     @PostMapping("create")
-    public ResponseResult<Void> save(CreateStoryRequest request) {
+    public ResponseResult<Void> save(StoryCreateRequest request) {
         Story story = storyConverter.createStoryRequest2Story(request);
         if (request.getBeginTime() == null) {
             story.setStoryBeginTime(LocalDateTime.now());
@@ -115,8 +85,8 @@ public class StoryController {
      * @param request
      * @return
      */
-    @PostMapping("update")
-    public ResponseResult<Void> update(UpdateStoryRequest request) {
+    @PutMapping("update")
+    public ResponseResult<Void> update(StoryUpdateRequest request) {
         Story story = storyService.getById(request.getId());
         if (story == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);

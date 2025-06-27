@@ -5,7 +5,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import org.mapstruct.ReportingPolicy;
 import studio.lingye.story.model.po.Story;
-import studio.lingye.story.model.request.CreateStoryRequest;
+import studio.lingye.story.model.request.StoryCreateRequest;
 import studio.lingye.story.model.response.StoryResponse;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public interface StoryConverter {
             @Mapping(target = "storyCreateTime", expression = "java(java.time.LocalDateTime.now())"),
             @Mapping(target = "storyUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
-    Story createStoryRequest2Story(CreateStoryRequest request);
+    Story createStoryRequest2Story(StoryCreateRequest request);
 
     List<StoryResponse> storyPo2ResponseList(List<Story> list);
 
