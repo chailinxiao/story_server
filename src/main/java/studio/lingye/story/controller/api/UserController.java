@@ -9,6 +9,7 @@ import studio.lingye.story.constant.UniSmsConstant;
 import studio.lingye.story.manager.SmsManager;
 import studio.lingye.story.model.po.User;
 import studio.lingye.story.model.request.ForgetPasswordRequest;
+import studio.lingye.story.model.request.UserDetailRequest;
 import studio.lingye.story.model.request.base.BaseRequest;
 import studio.lingye.story.model.request.ChangeMobileRequest;
 import studio.lingye.story.model.request.UpdateUserInfoRequest;
@@ -41,7 +42,7 @@ public class UserController {
      * @param request
      * @return
      */
-    @GetMapping("forget/sms")
+    @PostMapping("forget/sms")
     public ResponseResult<Void> forgetSms(BaseRequest request) {
         User one = userService.getById(request.getUserId());
         if (one == null) {
@@ -145,8 +146,11 @@ public class UserController {
     }
 
     @GetMapping("detail")
-    public ResponseResult<User> detail(BaseRequest request) {
-        User user = userService.getById(request.getUserId());
+    public ResponseResult<User> detail(UserDetailRequest request) {
+        if (request.getTargetUserId() == null) {
+            request.setTargetUserId(request.getUserId());
+        }
+        User user = userService.getById(request.getTargetUserId());
         if (user == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }

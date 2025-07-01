@@ -13,7 +13,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IUserService extends IService<User> {
 
-    User getUniqueUser(String mobile);
+    User getUniqueUser(String loginName);
 
     /**
      * 注册用户

@@ -26,6 +26,11 @@ public class User extends BaseEntity {
     private Long userId;
 
     /**
+     * 登录名字
+     */
+    private String loginName;
+
+    /**
      * 用户手机号
      */
     private String userMobile;

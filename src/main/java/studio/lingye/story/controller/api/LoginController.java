@@ -11,6 +11,7 @@ import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.manager.SmsManager;
 import studio.lingye.story.manager.TokenManager;
 import studio.lingye.story.model.po.User;
+import studio.lingye.story.model.request.LoginRegisterRequest;
 import studio.lingye.story.model.response.LoginResponse;
 import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.MessageCode;
@@ -79,6 +80,21 @@ public class LoginController {
 //    }
 
     /**
+     * 注册
+     * @param request
+     * @return
+     */
+    @PostMapping("/register")
+    @SkipToken
+    public ResponseResult<Void> register(LoginRegisterRequest request) {
+        User user = new User();
+        user.setLoginName(request.getLoginName());
+        user.setUserPassword(DigestUtils.md5Hex(request.getPassword()));
+        userService.register(user);
+        return ResponseResult.success();
+    }
+
+    /**
      * 发送登录短信验证码
      * @param mobile
      * @return
@@ -106,6 +122,7 @@ public class LoginController {
         User one = userService.getUniqueUser(mobile);
         if (one == null) {
             one = new User();
+            one.setLoginName(mobile);
             one.setUserMobile(mobile);
             userService.register(one);
         }
@@ -125,8 +142,8 @@ public class LoginController {
      */
     @PostMapping("loginByPwd")
     @SkipToken
-    public ResponseResult<LoginResponse> loginByPwd(String mobile, String password) {
-        User one = userService.getUniqueUser(mobile);
+    public ResponseResult<LoginResponse> loginByPwd(String loginName, String password) {
+        User one = userService.getUniqueUser(loginName);
         if (one == null) {
             return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
         }

@@ -12,6 +12,8 @@ public class StoryUserPageMoreStoryRequest extends BasePageRequest {
 
     private Long storyId;
 
+    private Long targetUserId;
+
     private List<Integer> roleTypes;
 
     private Integer engagementStart;

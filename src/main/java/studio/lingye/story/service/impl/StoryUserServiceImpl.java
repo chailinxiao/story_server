@@ -60,9 +60,12 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
 
     @Override
     public ResponseResult<IPage<StoryResponse>> pageMoreStory(StoryUserPageMoreStoryRequest request) {
+        if (request.getTargetUserId() == null) {
+            request.setTargetUserId(request.getUserId());
+        }
         IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
         QueryWrapper<StoryUser> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
+        queryWrapper.lambda().eq(StoryUser::getSuUserId, request.getTargetUserId());
         queryWrapper.lambda().in(CollUtil.isNotEmpty(request.getRoleTypes()), StoryUser::getSuRole, request.getRoleTypes());
         if (request.getEngagementStart() != null && request.getEngagementEnd() != null) {
             queryWrapper.lambda().between(StoryUser::getSuEngagement, request.getEngagementStart(), request.getEngagementEnd());
