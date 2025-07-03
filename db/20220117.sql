@@ -20,7 +20,7 @@ create table feedback (
     fb_update_time datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP comment '更新时间'
 )comment '用户反馈表' charset=utf8mb4;
 
-create table note (
+create table storyNote (
     note_id bigint not null primary key auto_increment comment '笔记ID',
     note_user_id bigint not null comment '用户ID',
     note_type tinyint not null default 0 comment '笔记类型',
@@ -124,5 +124,5 @@ INSERT INTO `story` VALUES (1, 1, '10000', 0, '示例足迹', 'http://qn.story.l
 
 INSERT INTO `story_user` VALUES (1, 1, 1, '2022-11-30 18:03:06', '2022-11-30 19:40:26', '2022-11-30 19:40:25');
 
-INSERT INTO `note` VALUES (1, 1, 0, '主要功能介绍', '足迹功能：\n记录人生中的大事件\n笔记功能：\n记录分享心得感悟', '[]', 0, 0, 1, 0, 0, 0, '2022-11-30 18:02:50', '2022-11-30 18:02:50');
-INSERT INTO `note` VALUES (2, 1, 0, '足迹功能介绍', '足迹内部可以发布动态，动态中的图片会保存到图片墙。', '[]', 1, 1, 0, 0, 0, 0, '2022-11-30 18:20:20', '2022-11-30 18:20:20');
+INSERT INTO `storyNote` VALUES (1, 1, 0, '主要功能介绍', '足迹功能：\n记录人生中的大事件\n笔记功能：\n记录分享心得感悟', '[]', 0, 0, 1, 0, 0, 0, '2022-11-30 18:02:50', '2022-11-30 18:02:50');
+INSERT INTO `storyNote` VALUES (2, 1, 0, '足迹功能介绍', '足迹内部可以发布动态，动态中的图片会保存到图片墙。', '[]', 1, 1, 0, 0, 0, 0, '2022-11-30 18:20:20', '2022-11-30 18:20:20');

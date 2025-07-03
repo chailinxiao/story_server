@@ -1,35 +1,18 @@
 package studio.lingye.story.controller.api;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.CollectionUtils;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
-import studio.lingye.story.constant.enums.LikeTypeEnum;
-import studio.lingye.story.constant.enums.NoteTopEnum;
-import studio.lingye.story.constant.enums.NoteVisibilityEnum;
-import studio.lingye.story.converter.NoteConverter;
-import studio.lingye.story.exception.CodeMessageException;
-import studio.lingye.story.manager.NoteManager;
-import studio.lingye.story.model.po.Like;
-import studio.lingye.story.model.po.Note;
-import studio.lingye.story.model.po.Story;
-import studio.lingye.story.model.request.*;
-import studio.lingye.story.service.ILikeService;
-import studio.lingye.story.service.INoteService;
-import studio.lingye.story.service.IStoryService;
-import studio.lingye.story.util.MessageCode;
+import studio.lingye.story.model.request.NoteInfoRequest;
+import studio.lingye.story.model.request.StoryNotePageMoreNoteRequest;
+import studio.lingye.story.model.request.StoryNotePublishRequest;
+import studio.lingye.story.model.response.StoryNoteResponse;
+import studio.lingye.story.service.IStoryNoteService;
 import studio.lingye.story.util.ResponseResult;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * <p>
@@ -40,12 +23,12 @@ import java.util.Objects;
  * @since 2022-02-16
  */
 @RestController
-@RequestMapping("/api/note")
-public class NoteController {
-//
-//    @Autowired
-//    private INoteService noteService;
-//
+@RequestMapping("/api/story/note")
+public class StoryNoteController {
+
+    @Autowired
+    private IStoryNoteService storyNoteService;
+
 //    @Autowired
 //    private ILikeService likeService;
 //
@@ -117,26 +100,27 @@ public class NoteController {
 //        List list = noteService.list(queryWrapper);
 //        return ResponseResult.success(noteManager.toNoteResponseList(list, request.getUserId()));
 //    }
-//
-//    /**
-//     * 加载故事内的笔记
-//     * @param request
-//     * @return
-//     */
-//    @PostMapping("pageMoreStory")
-//    public ResponseResult pageMoreStory(PageMoreStoryNoteRequest request) {
-//        if (request.getLastId() == null) {
-//            request.setLastId(0L);
-//        }
-//        QueryWrapper queryWrapper = new QueryWrapper();
-//        queryWrapper.eq("note_story_id", request.getStoryId());
-//        queryWrapper.lt(request.getLastId() > 0, "note_id", request.getLastId());
-//        queryWrapper.orderByDesc("note_id");
-//        queryWrapper.last("limit " + request.getPageSize());
-//        List list = noteService.list(queryWrapper);
-//        return ResponseResult.success(noteManager.toNoteResponseList(list, request.getUserId()));
-//    }
-//
+
+    /**
+     * 加载故事内的笔记
+     * @param request
+     * @return
+     */
+    @GetMapping("pageMoreNote")
+    public ResponseResult<IPage<StoryNoteResponse>> pageMoreNote(StoryNotePageMoreNoteRequest request) {
+       return storyNoteService.pageMoreNote(request);
+    }
+
+    /**
+     * 笔记详情
+     * @param request
+     * @return
+     */
+    @GetMapping("detail")
+    public ResponseResult<StoryNoteResponse> detail(NoteInfoRequest request) {
+        return storyNoteService.detail(request);
+    }
+
 //    /**
 //     * 加载点赞过的笔记
 //     * @param request
@@ -164,36 +148,17 @@ public class NoteController {
 //        }
 //        return ResponseResult.success(noteManager.toNoteResponseList(list, request.getUserId()));
 //    }
-//
-//    /**
-//     * 发布笔记
-//     * @param request
-//     * @return
-//     */
-//    @PostMapping("publish")
-//    public ResponseResult publish(PublishNoteRequest request) {
-//        Story story = null;
-//        if (request.getStoryId() != null) {
-//            story = storyService.getById(request.getStoryId());
-//            if (Objects.equals(story.getStoryReadonly(), 1)) {
-//                throw new CodeMessageException(MessageCode.THIRD_SMS_ERROR);
-//            }
-//        }
-//        if (request.getShowToSquare() == null) {
-//            request.setShowToSquare(0);
-//        }
-//        Note note = noteConverter.publishRequest2po(request);
-//        if (request.getShowToSquare() == 1) {
-//            note.setNoteVisibility(NoteVisibilityEnum.PUBLIC.getCode());
-//        } else if (request.getStoryId() != null) {
-//            note.setNoteVisibility(NoteVisibilityEnum.STORY.getCode());
-//        } else {
-//            note.setNoteVisibility(NoteVisibilityEnum.SELF.getCode());
-//        }
-//        noteService.publish(note, story);
-//        return ResponseResult.success();
-//    }
-//
+
+    /**
+     * 发布笔记
+     * @param request
+     * @return
+     */
+    @PostMapping("publish")
+    public ResponseResult<Void> publish(StoryNotePublishRequest request) {
+        return storyNoteService.publish(request);
+    }
+
 //    @PostMapping("update")
 //    public ResponseResult update(UpdateNoteRequest request) {
 //        Note note = noteService.getById(request.getId());

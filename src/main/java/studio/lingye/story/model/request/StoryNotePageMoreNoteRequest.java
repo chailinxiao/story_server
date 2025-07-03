@@ -4,7 +4,7 @@ import lombok.Data;
 import studio.lingye.story.model.request.base.BasePageRequest;
 
 @Data
-public class PageMoreStoryNoteRequest extends BasePageRequest {
+public class StoryNotePageMoreNoteRequest extends BasePageRequest {
 
     private Long storyId;
 

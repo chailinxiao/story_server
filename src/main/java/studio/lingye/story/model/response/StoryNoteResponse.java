@@ -1,32 +1,12 @@
-package studio.lingye.story.model.po;
+package studio.lingye.story.model.response;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
-import com.baomidou.mybatisplus.annotation.TableId;
-import java.time.LocalDateTime;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.experimental.Accessors;
 
-/**
- * <p>
- * 笔记信息表
- * </p>
- *
- * @author chailinxiao
- * @since 2022-02-16
- */
+import java.time.LocalDateTime;
+
 @Data
-@EqualsAndHashCode(callSuper = true)
-@Accessors(chain = true)
-public class Note extends Model {
+public class StoryNoteResponse {
 
-    private static final long serialVersionUID = 1L;
-
-    /**
-     * 笔记ID
-     */
-    @TableId(value = "note_id", type = IdType.AUTO)
     private Long noteId;
 
     /**
@@ -55,9 +35,6 @@ public class Note extends Model {
      */
     private Integer noteType;
 
-    /**
-     * 故事ID
-     */
     private Long noteStoryId;
 
     /**
@@ -83,4 +60,7 @@ public class Note extends Model {
      */
     private LocalDateTime noteUpdateTime;
 
+    private Integer isLike;
+
+    private UserResponse userInfo;
 }

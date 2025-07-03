@@ -6,15 +6,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import studio.lingye.story.mapper.CommentMapper;
 import studio.lingye.story.model.po.Comment;
-import studio.lingye.story.model.po.Note;
+import studio.lingye.story.model.po.StoryNote;
 import studio.lingye.story.service.ICommentService;
-import studio.lingye.story.service.INoteService;
+import studio.lingye.story.service.IStoryNoteService;
 
 @Service
 public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> implements ICommentService {
 
     @Autowired
-    private INoteService noteService;
+    private IStoryNoteService noteService;
 
     @Transactional
     @Override
@@ -23,7 +23,7 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
         if (save) {
             noteService.lambdaUpdate()
                     .setSql("note_comment_count=note_comment_count+1")
-                    .eq(Note::getNoteId, comment.getCommentNoteId())
+                    .eq(StoryNote::getNoteId, comment.getCommentNoteId())
                     .update();
         }
         return save;
@@ -36,7 +36,7 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
         if (save) {
             noteService.lambdaUpdate()
                     .setSql("note_comment_count=note_comment_count+1")
-                    .eq(Note::getNoteId, comment.getCommentNoteId())
+                    .eq(StoryNote::getNoteId, comment.getCommentNoteId())
                     .update();
 
             this.lambdaUpdate()

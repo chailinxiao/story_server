@@ -4,7 +4,7 @@ import lombok.Data;
 import studio.lingye.story.model.request.base.BaseRequest;
 
 @Data
-public class PublishNoteRequest extends BaseRequest {
+public class StoryNotePublishRequest extends BaseRequest {
 
     private Long id;
 
@@ -15,9 +15,5 @@ public class PublishNoteRequest extends BaseRequest {
     private String content;
 
     private Long storyId;
-
-    private String img;
-
-    private Integer showToSquare;
 
 }

@@ -1,15 +1,14 @@
 package studio.lingye.story.manager;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import studio.lingye.story.constant.enums.LikeTypeEnum;
-import studio.lingye.story.converter.NoteConverter;
+import studio.lingye.story.converter.StoryNoteConverter;
 import studio.lingye.story.converter.UserConverter;
-import studio.lingye.story.model.po.Like;
-import studio.lingye.story.model.po.Note;
-import studio.lingye.story.model.po.User;
-import studio.lingye.story.model.response.NoteResponse;
+import studio.lingye.story.model.po.*;
+import studio.lingye.story.model.response.StoryNoteResponse;
 import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.IUserService;
 
@@ -17,7 +16,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-public class NoteManager {
+public class StoryNoteManager {
 
     @Autowired
     private IUserService userService;
@@ -26,12 +25,20 @@ public class NoteManager {
     private ILikeService likeService;
 
     @Autowired
-    private NoteConverter noteConverter;
+    private StoryNoteConverter storyNoteConverter;
 
     @Autowired
     private UserConverter userConverter;
 
-    public List<NoteResponse> toNoteResponseList(List<Note> list, Long userId) {
+    public IPage<StoryNoteResponse> convert2NoteResponseList(IPage<StoryNote> page, Long userId) {
+        List<StoryNoteResponse> noteResponseList = toNoteResponseList(page.getRecords(), userId);
+        Map<Long, StoryNoteResponse> storyNoteResponseMap = noteResponseList.stream().collect(Collectors.toMap(StoryNoteResponse::getNoteId, k -> k));
+        return page.convert(e -> {
+            return storyNoteResponseMap.get(e.getNoteId());
+        });
+    }
+
+    public List<StoryNoteResponse> toNoteResponseList(List<StoryNote> list, Long userId) {
         if (CollectionUtils.isEmpty(list)) {
             return Collections.emptyList();
         }
@@ -51,43 +58,43 @@ public class NoteManager {
                 .list();
         Map<Long, Like> likeMap = likeList.stream().collect(Collectors.toMap(Like::getLikeTargetId, e -> e));
 
-        List<NoteResponse> retList = new ArrayList<>();
+        List<StoryNoteResponse> retList = new ArrayList<>();
         list.forEach(e -> {
-            NoteResponse noteResponse = noteConverter.note2Response(e);
+            StoryNoteResponse storyNoteResponse = storyNoteConverter.note2Response(e);
             if (userMap.containsKey(e.getNoteUserId())) {
                 User user = userMap.get(e.getNoteUserId());
-                noteResponse.setUserInfo(userConverter.userPo2Response(user));
+                storyNoteResponse.setUserInfo(userConverter.userPo2Response(user));
             }
-            noteResponse.setIsLike(0);
+            storyNoteResponse.setIsLike(0);
             if (likeMap.containsKey(e.getNoteId())) {
-                noteResponse.setIsLike(1);
+                storyNoteResponse.setIsLike(1);
             }
-            retList.add(noteResponse);
+            retList.add(storyNoteResponse);
         });
         return retList;
     }
 
-    public NoteResponse toNoteResponse(Note note, Long userId) {
-        NoteResponse noteResponse = noteConverter.note2Response(note);
-        if (noteResponse != null) {
+    public StoryNoteResponse toNoteResponse(StoryNote storyNote, Long userId) {
+        StoryNoteResponse storyNoteResponse = storyNoteConverter.note2Response(storyNote);
+        if (storyNoteResponse != null) {
             User user = userService.lambdaQuery()
-                    .eq(User::getUserId, note.getNoteUserId())
+                    .eq(User::getUserId, storyNote.getNoteUserId())
                     .one();
             if (user != null) {
-                noteResponse.setUserInfo(userConverter.userPo2Response(user));
+                storyNoteResponse.setUserInfo(userConverter.userPo2Response(user));
             }
 
             Like like = likeService.lambdaQuery()
                     .eq(Like::getLikeType, LikeTypeEnum.NOTE.getCode())
-                    .eq(Like::getLikeTargetId, note.getNoteId())
+                    .eq(Like::getLikeTargetId, storyNote.getNoteId())
                     .eq(Like::getLikeUserId, userId)
                     .one();
-            noteResponse.setIsLike(0);
+            storyNoteResponse.setIsLike(0);
             if (like != null) {
-                noteResponse.setIsLike(1);
+                storyNoteResponse.setIsLike(1);
             }
         }
-        return noteResponse;
+        return storyNoteResponse;
     }
 
 }

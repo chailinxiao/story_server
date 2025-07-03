@@ -1,25 +1,7 @@
 package studio.lingye.story.controller.api;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import studio.lingye.story.constant.enums.CommentTypeEnum;
-import studio.lingye.story.converter.CommentConverter;
-import studio.lingye.story.manager.CommentManager;
-import studio.lingye.story.model.po.Comment;
-import studio.lingye.story.model.po.Note;
-import studio.lingye.story.model.request.CommentNoteRequest;
-import studio.lingye.story.model.request.PageMoreCommentRequest;
-import studio.lingye.story.model.request.PageMoreReplyRequest;
-import studio.lingye.story.model.request.ReplyCommentRequest;
-import studio.lingye.story.service.ICommentService;
-import studio.lingye.story.service.INoteService;
-import studio.lingye.story.util.MessageCode;
-import studio.lingye.story.util.ResponseResult;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("api/comment")
