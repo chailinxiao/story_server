@@ -10,13 +10,19 @@ public class StoryResponse {
 
     private Long storyId;
 
+    private String storyCode;
+
+    private String storyCover;
+
     private String storyName;
 
     private String storyDesc;
 
-    private String storyCover;
+    private String storyLocation;
 
-    private String storyCode;
+    private String storyType;
+
+    private String storyTypeStr;
 
     private LocalDateTime storyBeginTime;
 

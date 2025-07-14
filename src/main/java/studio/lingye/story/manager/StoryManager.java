@@ -2,17 +2,14 @@ package studio.lingye.story.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import studio.lingye.story.converter.StoryConverter;
-import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.model.po.*;
 import studio.lingye.story.model.request.StoryUserPageMoreUserRequest;
 import studio.lingye.story.model.response.StoryResponse;
 import studio.lingye.story.model.response.StoryUserResponse;
-import studio.lingye.story.model.response.UserResponse;
 import studio.lingye.story.service.*;
 import studio.lingye.story.util.ResponseResult;
 
@@ -33,9 +30,6 @@ public class StoryManager {
 
     @Autowired
     private StoryConverter storyConverter;
-
-    @Autowired
-    private UserConverter userConverter;
 
     public List<StoryResponse> story2DetailList(List<Story> list) {
         List<StoryResponse> ret = new ArrayList<>();

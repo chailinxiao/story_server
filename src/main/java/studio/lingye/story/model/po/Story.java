@@ -31,24 +31,19 @@ public class Story extends BaseEntity {
     private Long storyAdminId;
 
     /**
-     * 故事名称
-     */
-    private String storyName;
-
-    /**
      * 故事要求码
      */
     private String storyCode;
 
     /**
-     * 故事类型
+     * 故事封面
      */
-    private Integer storyType;
+    private String storyCover;
 
     /**
-     * 故事标签名称
+     * 故事名称
      */
-    private String storyTagName;
+    private String storyName;
 
     /**
      * 故事描述
@@ -56,9 +51,14 @@ public class Story extends BaseEntity {
     private String storyDesc;
 
     /**
-     * 故事封面
+     * 故事标签名称
      */
-    private String storyCover;
+    private String storyLocation;
+
+    /**
+     * 故事类型
+     */
+    private Integer storyType;
 
     /**
      * 故事是否只读

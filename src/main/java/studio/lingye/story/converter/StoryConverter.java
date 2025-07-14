@@ -15,11 +15,11 @@ public interface StoryConverter {
 
     @Mappings({
             @Mapping(target = "storyAdminId", source = "userId"),
-            @Mapping(target = "storyName", source = "name"),
-            @Mapping(target = "storyType", source = "type"),
-            @Mapping(target = "storyTagName", source = "tagName"),
-            @Mapping(target = "storyDesc", source = "desc"),
             @Mapping(target = "storyCover", source = "cover"),
+            @Mapping(target = "storyName", source = "name"),
+            @Mapping(target = "storyDesc", source = "desc"),
+            @Mapping(target = "storyLocation", source = "location"),
+            @Mapping(target = "storyType", source = "type"),
             @Mapping(target = "storyCreateTime", expression = "java(java.time.LocalDateTime.now())"),
             @Mapping(target = "storyUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
