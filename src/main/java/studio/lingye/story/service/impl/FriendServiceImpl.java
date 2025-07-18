@@ -67,6 +67,9 @@ public class FriendServiceImpl extends ServiceImpl<FriendMapper, Friend> impleme
     @Transactional
     public void createFriend(StoryUser mine, List<StoryUser> storyUserList) {
         Set<Long> friendUserIdList = storyUserList.stream().map(StoryUser::getSuUserId).collect(Collectors.toSet());
+        if (CollUtil.isEmpty(friendUserIdList)) {
+            return;
+        }
 
         QueryWrapper<Friend> mineQueryWrapper = new QueryWrapper<>();
         mineQueryWrapper.lambda().eq(Friend::getMineUserId, mine.getSuUserId());
@@ -105,6 +108,9 @@ public class FriendServiceImpl extends ServiceImpl<FriendMapper, Friend> impleme
     @Override
     public void removeFriend(StoryUser mine, List<StoryUser> storyUserList) {
         Set<Long> friendUserIdList = storyUserList.stream().map(StoryUser::getSuUserId).collect(Collectors.toSet());
+        if (CollUtil.isEmpty(friendUserIdList)) {
+            return;
+        }
 
         QueryWrapper<Friend> mineQueryWrapper = new QueryWrapper<>();
         mineQueryWrapper.lambda().eq(Friend::getMineUserId, mine.getSuUserId());
