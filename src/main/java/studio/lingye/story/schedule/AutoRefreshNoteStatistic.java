@@ -25,7 +25,7 @@ public class AutoRefreshNoteStatistic {
     @Autowired
     private ILikeService likeService;
 
-    @Scheduled(cron = "0 26 22 * * ?")
+//    @Scheduled(cron = "0 26 22 * * ?")
     public void refreshNoteStatistic() {
         List<StoryNote> list = noteService.lambdaQuery().list();
 

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import studio.lingye.story.converter.StoryUserConverter;
 import studio.lingye.story.exception.CodeMessageException;
@@ -13,12 +14,12 @@ import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.po.StoryUser;
 import studio.lingye.story.mapper.StoryUserMapper;
 import studio.lingye.story.model.po.User;
-import studio.lingye.story.model.request.StoryUserJoinRequest;
 import studio.lingye.story.model.request.StoryUserPageMoreStoryRequest;
 import studio.lingye.story.model.request.StoryUserPageMoreUserRequest;
-import studio.lingye.story.model.request.StoryUserQuitRequest;
+import studio.lingye.story.model.request.StoryUserRequest;
 import studio.lingye.story.model.response.StoryResponse;
 import studio.lingye.story.model.response.StoryUserResponse;
+import studio.lingye.story.service.IFriendService;
 import studio.lingye.story.service.IStoryService;
 import studio.lingye.story.service.IStoryUserService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -28,10 +29,7 @@ import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -51,6 +49,9 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
 
     @Autowired
     private IUserService userService;
+
+    @Autowired
+    private IFriendService friendService;
 
     @Autowired
     private StoryManager storyManager;
@@ -108,39 +109,54 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
     }
 
     @Override
-    public ResponseResult<Void> join(StoryUserJoinRequest request) {
+    public ResponseResult<Void> join(StoryUserRequest.JoinRequest request) {
+        // 查询事件信息
         Story story = storyService.getById(request.getStoryId());
         if (story == null) {
             throw new CodeMessageException(MessageCode.STORY_NOT_FOUND);
         }
-        QueryWrapper<StoryUser> storyUserQueryWrapper = new QueryWrapper<>();
-        storyUserQueryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
-        storyUserQueryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
-        int count = this.count(storyUserQueryWrapper);
+        // 查询是否在事件中
+        QueryWrapper<StoryUser> suCountQueryWrapper = new QueryWrapper<>();
+        suCountQueryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
+        suCountQueryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
+        int count = this.count(suCountQueryWrapper);
         if (count > 0) {
             throw new CodeMessageException(MessageCode.STORY_USER_EXIST);
         }
-        StoryUser storyUser = new StoryUser();
-        storyUser.setSuStoryId(story.getStoryId());
-        storyUser.setSuUserId(request.getUserId());
-        storyUser.setSuRole(request.getSuRole());
-        storyUser.setSuEngagement(request.getSuEngagement());
+        // 查询事件中的所有成员
+        QueryWrapper<StoryUser> suQueryWrapper = new QueryWrapper<>();
+        suQueryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
+        List<StoryUser> list = this.list(suQueryWrapper);
+        // 加入事件
+        StoryUser storyUser = storyUserConverter.joinRequest2Entity(request);
         storyUser.setSuStoryBeginTime(story.getStoryBeginTime());
         storyUser.setSuCreateTime(LocalDateTime.now());
         storyUser.setSuCreateTime(LocalDateTime.now());
         this.save(storyUser);
+        // 好友关系
+        friendService.createFriend(storyUser, list);
         return ResponseResult.success();
     }
 
     @Override
-    public ResponseResult<Void> quit(StoryUserQuitRequest request) {
+    @Transactional
+    public ResponseResult<Void> quit(StoryUserRequest.QuitRequest request) {
         QueryWrapper<StoryUser> storyUserQueryWrapper = new QueryWrapper<>();
         storyUserQueryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
-        storyUserQueryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
-        StoryUser storyUser = this.getOne(storyUserQueryWrapper);
-        if (storyUser != null) {
-            this.removeById(storyUser.getSuId());
+        List<StoryUser> list = this.list(storyUserQueryWrapper);
+        int index = -1;
+        for (int i = 0; i < list.size(); i++) {
+            StoryUser storyUser = list.get(i);
+            if (storyUser.getSuUserId().equals(request.getUserId())) {
+                index = i;
+            }
         }
+        if (index == -1) {
+            throw new CodeMessageException(MessageCode.SERVICE_USER_NOT_FOUND);
+        }
+        StoryUser storyUser = list.remove(index);
+        friendService.removeFriend(storyUser, list);
+        this.removeById(storyUser.getSuId());
         return ResponseResult.success();
     }
 

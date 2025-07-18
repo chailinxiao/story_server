@@ -15,7 +15,7 @@ public class AutoRefreshCommentStatistic {
     @Autowired
     private ICommentService commentService;
 
-    @Scheduled(cron = "0 32 22 * * ?")
+//    @Scheduled(cron = "0 32 22 * * ?")
     public void refreshCommentStatistic() {
         List<Comment> list = commentService.lambdaQuery()
                 .eq(Comment::getCommentType, CommentTypeEnum.NOTE.getCode())

@@ -43,7 +43,7 @@ public class StoryUserController {
      * @return
      */
     @PostMapping("join")
-    public ResponseResult<Void> join(StoryUserJoinRequest request) {
+    public ResponseResult<Void> join(StoryUserRequest.JoinRequest request) {
         return storyUserService.join(request);
     }
 
@@ -53,7 +53,7 @@ public class StoryUserController {
      * @return
      */
     @DeleteMapping("quit")
-    public ResponseResult<Void> quit(StoryUserQuitRequest request) {
+    public ResponseResult<Void> quit(StoryUserRequest.QuitRequest request) {
         return storyUserService.quit(request);
     }
 

@@ -37,13 +37,13 @@ public interface IStoryUserService extends IService<StoryUser> {
      * @param request
      * @return
      */
-    ResponseResult<Void> join(StoryUserJoinRequest request);
+    ResponseResult<Void> join(StoryUserRequest.JoinRequest request);
 
     /**
      * 退出事件
      * @param request
      * @return
      */
-    ResponseResult<Void> quit(StoryUserQuitRequest request);
+    ResponseResult<Void> quit(StoryUserRequest.QuitRequest request);
 
 }
