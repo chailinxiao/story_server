@@ -8,8 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
 import studio.lingye.story.model.request.NoteInfoRequest;
-import studio.lingye.story.model.request.StoryNotePageMoreNoteRequest;
-import studio.lingye.story.model.request.StoryNotePublishRequest;
+import studio.lingye.story.model.request.StoryNoteRequest;
 import studio.lingye.story.model.response.StoryNoteResponse;
 import studio.lingye.story.service.IStoryNoteService;
 import studio.lingye.story.util.ResponseResult;
@@ -107,7 +106,7 @@ public class StoryNoteController {
      * @return
      */
     @GetMapping("pageMoreNote")
-    public ResponseResult<IPage<StoryNoteResponse>> pageMoreNote(StoryNotePageMoreNoteRequest request) {
+    public ResponseResult<IPage<StoryNoteResponse>> pageMoreNote(StoryNoteRequest.QueryRequest request) {
        return storyNoteService.pageMoreNote(request);
     }
 
@@ -155,7 +154,7 @@ public class StoryNoteController {
      * @return
      */
     @PostMapping("publish")
-    public ResponseResult<Void> publish(StoryNotePublishRequest request) {
+    public ResponseResult<Void> publish(StoryNoteRequest.PublishRequest request) {
         return storyNoteService.publish(request);
     }
 

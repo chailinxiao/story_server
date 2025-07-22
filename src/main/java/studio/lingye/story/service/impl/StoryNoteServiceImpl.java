@@ -16,8 +16,7 @@ import studio.lingye.story.model.po.StoryNote;
 import studio.lingye.story.mapper.StoryNoteMapper;
 import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.request.NoteInfoRequest;
-import studio.lingye.story.model.request.StoryNotePageMoreNoteRequest;
-import studio.lingye.story.model.request.StoryNotePublishRequest;
+import studio.lingye.story.model.request.StoryNoteRequest;
 import studio.lingye.story.model.response.StoryNoteResponse;
 import studio.lingye.story.service.ILikeService;
 import studio.lingye.story.service.IStoryNoteService;
@@ -54,7 +53,7 @@ public class StoryNoteServiceImpl extends ServiceImpl<StoryNoteMapper, StoryNote
     private StoryNoteManager storyNoteManager;
 
     @Override
-    public ResponseResult<Void> publish(StoryNotePublishRequest request) {
+    public ResponseResult<Void> publish(StoryNoteRequest.PublishRequest request) {
         Story story = storyService.getById(request.getStoryId());
         if (story == null) {
             throw new CodeMessageException(MessageCode.STORY_NOT_FOUND);
@@ -65,12 +64,13 @@ public class StoryNoteServiceImpl extends ServiceImpl<StoryNoteMapper, StoryNote
     }
 
     @Override
-    public ResponseResult<IPage<StoryNoteResponse>> pageMoreNote(StoryNotePageMoreNoteRequest request) {
+    public ResponseResult<IPage<StoryNoteResponse>> pageMoreNote(StoryNoteRequest.QueryRequest request) {
         if (request.getLastId() == null) {
             request.setLastId(0L);
         }
         QueryWrapper<StoryNote> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(request.getStoryId() != null, StoryNote::getNoteStoryId, request.getStoryId());
+        queryWrapper.lambda().eq(request.getVisibility() != null, StoryNote::getNoteVisibility, request.getVisibility());
         queryWrapper.lambda().orderByDesc(StoryNote::getNoteId);
         IPage<StoryNote> page = this.page(new Page<>(request.getPageNum(), request.getPageSize()), queryWrapper);
         return ResponseResult.success(storyNoteManager.convert2NoteResponseList(page, request.getUserId()));

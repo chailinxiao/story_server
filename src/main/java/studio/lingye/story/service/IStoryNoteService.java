@@ -3,10 +3,8 @@ package studio.lingye.story.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import studio.lingye.story.model.po.StoryNote;
 import com.baomidou.mybatisplus.extension.service.IService;
-import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.request.NoteInfoRequest;
-import studio.lingye.story.model.request.StoryNotePageMoreNoteRequest;
-import studio.lingye.story.model.request.StoryNotePublishRequest;
+import studio.lingye.story.model.request.StoryNoteRequest;
 import studio.lingye.story.model.response.StoryNoteResponse;
 import studio.lingye.story.util.ResponseResult;
 
@@ -25,14 +23,14 @@ public interface IStoryNoteService extends IService<StoryNote> {
      * @param request
      * @return
      */
-    ResponseResult<Void> publish(StoryNotePublishRequest request);
+    ResponseResult<Void> publish(StoryNoteRequest.PublishRequest request);
 
     /**
      * 加载更多笔记
      * @param request
      * @return
      */
-    ResponseResult<IPage<StoryNoteResponse>> pageMoreNote(StoryNotePageMoreNoteRequest request);
+    ResponseResult<IPage<StoryNoteResponse>> pageMoreNote(StoryNoteRequest.QueryRequest request);
 
     /**
      * 笔记详情

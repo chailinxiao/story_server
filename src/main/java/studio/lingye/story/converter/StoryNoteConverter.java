@@ -5,7 +5,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import org.mapstruct.ReportingPolicy;
 import studio.lingye.story.model.po.StoryNote;
-import studio.lingye.story.model.request.StoryNotePublishRequest;
+import studio.lingye.story.model.request.StoryNoteRequest;
 import studio.lingye.story.model.response.StoryNoteResponse;
 
 import java.util.List;
@@ -19,10 +19,11 @@ public interface StoryNoteConverter {
             @Mapping(target = "noteContent", source = "content"),
             @Mapping(target = "noteUserId", source = "userId"),
             @Mapping(target = "noteStoryId", source = "storyId"),
+            @Mapping(target = "noteVisibility", source = "visibility"),
             @Mapping(target = "noteCreateTime", expression = "java(java.time.LocalDateTime.now())"),
             @Mapping(target = "noteUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
-    StoryNote publishRequest2po(StoryNotePublishRequest request);
+    StoryNote publishRequest2po(StoryNoteRequest.PublishRequest request);
 
     StoryNoteResponse note2Response(StoryNote storyNote);
 
