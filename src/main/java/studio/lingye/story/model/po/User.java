@@ -36,6 +36,11 @@ public class User extends BaseEntity {
     private String userMobile;
 
     /**
+     * 用户邮箱
+     */
+    private String userMail;
+
+    /**
      * 用户密码
      */
     private String userPassword;

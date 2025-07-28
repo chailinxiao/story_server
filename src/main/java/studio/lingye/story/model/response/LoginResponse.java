@@ -1,34 +1,18 @@
 package studio.lingye.story.model.response;
 
+import lombok.Data;
+
 public class LoginResponse {
 
-    private String token;
+    @Data
+    public static class Response {
 
-    private Long userId;
+        private String token;
 
-    private UserResponse user;
+        private Long userId;
 
-    public UserResponse getUser() {
-        return user;
+        private UserResponse user;
+
     }
 
-    public void setUser(UserResponse user) {
-        this.user = user;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
 }

@@ -25,7 +25,7 @@ public class SmsConfig {
         if (StringUtils.isNotBlank(signature)) {
             uniSmsClient.setSignature(signature);
         } else {
-            uniSmsClient.setSignature(SystemConstant.SMS_SIGNATURE);
+            uniSmsClient.setSignature(SystemConstant.APP_NAME);
         }
         return uniSmsClient;
     }

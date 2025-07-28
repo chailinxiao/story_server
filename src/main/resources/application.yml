@@ -10,6 +10,17 @@ spring:
       max-request-size: 50MB
   main:
     allow-circular-references: true
+  mail:
+    host: smtp.qq.com
+    port: 587
+    username: 1695243511@qq.com
+    password: pjizqakamhtidjea
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 mybatis-plus:
   configuration:

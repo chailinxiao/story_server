@@ -19,7 +19,7 @@ public class FriendSchedule {
     @Autowired
     private IUserService userService;
 
-    @Scheduled(initialDelay = 1, fixedRate = Long.MAX_VALUE)
+//    @Scheduled(initialDelay = 1, fixedRate = Long.MAX_VALUE)
     public void reBuildFriend() {
         int pageNum = 1;
         int pageSize = 100;

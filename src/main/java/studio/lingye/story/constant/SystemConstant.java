@@ -6,13 +6,9 @@ public interface SystemConstant {
 
     String PARAMS_USER_ID = "userId";
 
-    String SMS_SIGNATURE = "轻往";
+    String APP_NAME = "本末记";
 
     String REDIS_DELIMITER = ":";
-
-    String EXAMPLE_STORY_CODE = "10000";
-
-    String GEN_AVATAR_API_KEY = "oBNH3lEcJ7T4sR";
 
     String DEFAULT_AVATAR = "http://qn.story.lingye.site/user_avatar.jpg";
 
