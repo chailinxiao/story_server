@@ -27,9 +27,24 @@ public class StoryAlbum extends BaseEntity {
     private Long saStoryId;
 
     /**
+     * 安排ID
+     */
+    private Long saStoryScheduleId;
+
+    /**
      * 相册标题
      */
     private String saTitle;
+
+    /**
+     * 描述
+     */
+    private String saDesc;
+
+    /**
+     * 描述
+     */
+    private String saLabel;
 
     /**
      * 相册封面
