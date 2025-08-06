@@ -22,9 +22,9 @@ public class FriendController {
      * @param request
      * @return
      */
-    @GetMapping("getPageList")
-    public ResponseResult<IPage<FriendResponse.DetailResponse>> getPageList(FriendRequest.QueryRequest request) {
-        return friendService.getPageList(request);
+    @GetMapping("pageList")
+    public ResponseResult<IPage<FriendResponse.DetailResponse>> pageList(FriendRequest.QueryRequest request) {
+        return friendService.pageList(request);
     }
 
 }

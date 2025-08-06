@@ -10,6 +10,9 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface UserConverter {
 
+    UserResponse.DetailResponse entity2DetailResponse(User user);
+
+
     UserResponse userPo2Response(User user);
 
     List<UserResponse> userPoList2Response(List<User> userList);

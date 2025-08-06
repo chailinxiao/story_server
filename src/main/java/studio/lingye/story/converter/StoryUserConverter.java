@@ -4,6 +4,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import org.mapstruct.ReportingPolicy;
+import studio.lingye.story.model.po.Story;
 import studio.lingye.story.model.po.StoryUser;
 import studio.lingye.story.model.request.StoryUserRequest;
 import studio.lingye.story.model.response.StoryUserResponse;
@@ -13,9 +14,11 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface StoryUserConverter {
 
-    StoryUserResponse entity2Response(StoryUser storyUser);
+    StoryUserResponse.DetailUserResponse entity2DetailUserResponse(StoryUser storyUser);
 
-    List<StoryUserResponse> entity2ResponseList(List<StoryUser> list);
+    StoryUserResponse.DetailStoryResponse entity2DetailStoryResponse(StoryUser storyUser);
+
+    Story saveRequest2Entity(StoryUserRequest.SaveRequest saveRequest);
 
     @Mappings({
             @Mapping(target = "suUserId", source = "userId"),

@@ -2,6 +2,9 @@ package studio.lingye.story.service;
 
 import studio.lingye.story.model.po.User;
 import com.baomidou.mybatisplus.extension.service.IService;
+import studio.lingye.story.model.request.UserRequest;
+import studio.lingye.story.model.response.UserResponse;
+import studio.lingye.story.util.ResponseResult;
 
 /**
  * <p>
@@ -13,18 +16,31 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IUserService extends IService<User> {
 
-    User getUniqueUser(String loginName);
+    /**
+     * 保存用户信息
+     * @param request
+     * @return
+     */
+    ResponseResult<Void> saveUser(UserRequest.SaveRequest request);
+
+    /**
+     * 用户详情
+     * @param request
+     * @return
+     */
+    ResponseResult<UserResponse.DetailResponse> detail(UserRequest.QueryRequest request);
+
+    /**
+     * 注销
+     * @param request
+     * @return
+     */
+    ResponseResult<Void> revoke(UserRequest.ForgetPasswordRequest request);
 
     /**
      * 注册用户
      * @param user
      */
     void register(User user);
-
-    /**
-     * 注销用户
-     * @param user
-     */
-    void revoke(User user);
 
 }

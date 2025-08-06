@@ -7,60 +7,67 @@ import java.time.LocalDateTime;
 @Data
 public class StoryNoteResponse {
 
-    private Long noteId;
+    @Data
+    public static class DetailResponse {
 
-    /**
-     * 用户ID
-     */
-    private Long noteUserId;
+        private Long noteId;
 
-    /**
-     * 笔记标题
-     */
-    private String noteTitle;
+        /**
+         * 用户ID
+         */
+        private Long noteUserId;
 
-    /**
-     * 笔记内容
-     */
-    private String noteContent;
+        /**
+         * 笔记标题
+         */
+        private String noteTitle;
 
-    /**
-     * 笔记图片列表
-     */
-    private String noteImg;
+        /**
+         * 笔记内容
+         */
+        private String noteContent;
 
-    /**
-     * 笔记类型
-     * 0-随笔 1-文章
-     */
-    private Integer noteType;
+        /**
+         * 笔记图片列表
+         */
+        private String noteImg;
 
-    private Long noteStoryId;
+        /**
+         * 笔记类型
+         * 0-随笔 1-文章
+         */
+        private Integer noteType;
 
-    /**
-     * 可见度
-     */
-    private Integer noteVisibility;
+        /**
+         * 故事ID
+         */
+        private Long noteStoryId;
 
-    private Integer noteTop;
+        /**
+         * 可见度
+         */
+        private Integer noteVisibility;
 
-    private Integer noteViewCount;
+        private Integer noteTop;
 
-    private Integer noteCommentCount;
+        private Integer noteViewCount;
 
-    private Integer noteLikeCount;
+        private Integer noteCommentCount;
 
-    /**
-     * 创建时间
-     */
-    private LocalDateTime noteCreateTime;
+        private Integer noteLikeCount;
 
-    /**
-     * 更新时间
-     */
-    private LocalDateTime noteUpdateTime;
+        /**
+         * 创建时间
+         */
+        private LocalDateTime noteCreateTime;
 
-    private Integer isLike;
+        /**
+         * 更新时间
+         */
+        private LocalDateTime noteUpdateTime;
 
-    private UserResponse userInfo;
+        private UserResponse.DetailResponse userInfo;
+
+    }
+
 }

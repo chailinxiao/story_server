@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import studio.lingye.story.converter.LabelConverter;
 import studio.lingye.story.mapper.LabelMapper;
 import studio.lingye.story.model.po.Label;
-import studio.lingye.story.model.request.LabelPageMoreRequest;
+import studio.lingye.story.model.request.LabelRequest;
 import studio.lingye.story.model.response.LabelResponse;
 import studio.lingye.story.service.ILabelService;
 import studio.lingye.story.util.ResponseResult;
@@ -29,14 +29,18 @@ public class LabelServiceImpl extends ServiceImpl<LabelMapper, Label> implements
     private LabelConverter labelConverter;
 
     @Override
-    public ResponseResult<IPage<LabelResponse>> pageMore(LabelPageMoreRequest request) {
-        QueryWrapper<Label> labelQueryWrapper = new QueryWrapper<>();
-        labelQueryWrapper.lambda().orderByAsc(Label::getLabelId);
-        IPage<Label> page = this.page(new Page<>(request.getPageNum(), request.getPageSize()),labelQueryWrapper);
-        IPage<LabelResponse> convert = page.convert(e -> {
-            return labelConverter.entity2Response(e);
+    public ResponseResult<IPage<LabelResponse.DetailResponse>> pageList(LabelRequest.QueryRequest request) {
+        QueryWrapper<Label> queryWrapper = buildQueryWrapper(request);
+        queryWrapper.lambda().orderByAsc(Label::getLabelId);
+        IPage<Label> page = this.page(new Page<>(request.getPageNum(), request.getPageSize()),queryWrapper);
+        IPage<LabelResponse.DetailResponse> convert = page.convert(e -> {
+            return labelConverter.entity2DetailResponse(e);
         });
         return ResponseResult.success(convert);
     }
 
+    private QueryWrapper<Label> buildQueryWrapper(LabelRequest.QueryRequest request) {
+        QueryWrapper<Label> queryWrapper = new QueryWrapper<>();
+        return queryWrapper;
+    }
 }

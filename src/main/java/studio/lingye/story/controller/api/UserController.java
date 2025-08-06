@@ -1,19 +1,12 @@
 package studio.lingye.story.controller.api;
 
-import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import studio.lingye.story.model.po.User;
-import studio.lingye.story.model.request.ForgetPasswordRequest;
-import studio.lingye.story.model.request.UserDetailRequest;
-import studio.lingye.story.model.request.UpdateUserInfoRequest;
+import studio.lingye.story.model.request.UserRequest;
+import studio.lingye.story.model.response.UserResponse;
 import studio.lingye.story.service.IUserService;
-import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
-
-import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -30,86 +23,19 @@ public class UserController {
     @Autowired
     private IUserService userService;
 
-
-//
-//    @GetMapping("/changeMobile/sms")
-//    public ResponseResult<Void> registerSms(String mobile) {
-//        User one = userService.lambdaQuery().eq(User::getUserMobile, mobile).one();
-//        if (one != null) {
-//            return ResponseResult.error(MessageCode.SERVICE_USER_EXIST);
-//        }
-//        smsManager.sendVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, mobile);
-//        return ResponseResult.success();
-//    }
-//
-//    /**
-//     * 更改手机号
-//     * @param request
-//     * @return
-//     */
-//    @PutMapping("changeMobile")
-//    public ResponseResult<Void> changeMobile(ChangeMobileRequest request) {
-//        boolean b = smsManager.checkVerifySms(UniSmsConstant.REGISTER_TEMPLATE_ID, request.getMobile(), request.getCode());
-//        if (!b) {
-//            return ResponseResult.error(MessageCode.THIRD_SMS_CODE);
-//        }
-//        User user = userService.getById(request.getUserId());
-//        if (user == null) {
-//            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
-//        }
-//        boolean update = userService.lambdaUpdate()
-//                .set(User::getUserMobile, request.getMobile())
-//                .eq(User::getUserId, request.getUserId())
-//                .update();
-//        if (!update) {
-//            return ResponseResult.error(MessageCode.SERVICE_ERROR);
-//        }
-//        return ResponseResult.success();
-//    }
-
     /**
      *
      * @param request
      * @return
      */
-    @PutMapping("update")
-    public ResponseResult<Void> update(UpdateUserInfoRequest request) {
-        User user = userService.getById(request.getUserId());
-        if (user == null) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
-        }
-        User forUpdate = new User();
-        forUpdate.setUserId(user.getUserId());
-        forUpdate.setUserUpdateTime(LocalDateTime.now());
-        if (request.getUserSex() != null) {
-            forUpdate.setUserSex(request.getUserSex());
-        }
-        if (StringUtils.isNotBlank(request.getUserName())) {
-            forUpdate.setUserName(request.getUserName());
-        }
-        if (StringUtils.isNotBlank(request.getUserAvatar())) {
-            forUpdate.setUserAvatar(request.getUserAvatar());
-        }
-        if (StringUtils.isNotBlank(request.getUserBrief())) {
-            forUpdate.setUserBrief(request.getUserBrief());
-        }
-        boolean update = userService.updateById(forUpdate);
-        if (!update) {
-            return ResponseResult.error(MessageCode.SERVICE_ERROR);
-        }
-        return ResponseResult.success();
+    @PostMapping("save")
+    public ResponseResult<Void> saveUser(UserRequest.SaveRequest request) {
+       return userService.saveUser(request);
     }
 
     @GetMapping("detail")
-    public ResponseResult<User> detail(UserDetailRequest request) {
-        if (request.getTargetUserId() == null) {
-            request.setTargetUserId(request.getUserId());
-        }
-        User user = userService.getById(request.getTargetUserId());
-        if (user == null) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
-        }
-        return ResponseResult.success(user);
+    public ResponseResult<UserResponse.DetailResponse> detail(UserRequest.QueryRequest request) {
+        return userService.detail(request);
     }
 
     /**
@@ -118,16 +44,8 @@ public class UserController {
      * @return
      */
     @DeleteMapping("revoke")
-    public ResponseResult<Void> revoke(ForgetPasswordRequest request) {
-        User one = userService.getById(request.getUserId());
-        if (one == null) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_NOT_FOUND);
-        }
-        if (!DigestUtils.md5Hex(request.getPassword()).equals(one.getUserPassword())) {
-            return ResponseResult.error(MessageCode.SERVICE_USER_PASSWORD_ERROR);
-        }
-        userService.revoke(one);
-        return ResponseResult.success();
+    public ResponseResult<Void> revoke(UserRequest.ForgetPasswordRequest request) {
+        return userService.revoke(request);
     }
 
 }

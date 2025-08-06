@@ -23,14 +23,28 @@ public interface IStoryUserService extends IService<StoryUser> {
      * @param request
      * @return
      */
-    ResponseResult<IPage<StoryResponse>> pageMoreStory(StoryUserPageMoreStoryRequest request);
+    ResponseResult<IPage<StoryUserResponse.DetailStoryResponse>> pageStoryList(StoryUserRequest.QueryRequest request);
 
     /**
      * 分页查询用户列表
      * @param request
      * @return
      */
-    ResponseResult<IPage<StoryUserResponse>> pageMoreUser(StoryUserPageMoreUserRequest request);
+    ResponseResult<IPage<StoryUserResponse.DetailUserResponse>> pageUserList(StoryUserRequest.QueryRequest request);
+
+    /**
+     * 事件详情
+     * @param request
+     * @return
+     */
+    ResponseResult<StoryUserResponse.DetailStoryResponse> detail(StoryUserRequest.QueryRequest request);
+
+    /**
+     * 保存
+     * @param request
+     * @return
+     */
+    ResponseResult<Void> saveStory(StoryUserRequest.SaveRequest request);
 
     /**
      * 加入事件

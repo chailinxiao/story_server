@@ -5,7 +5,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
 import org.mapstruct.ReportingPolicy;
 import studio.lingye.story.model.po.Feedback;
-import studio.lingye.story.model.request.SaveFeedbackRequest;
+import studio.lingye.story.model.request.FeedbackRequest;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface FeedbackConverter {
@@ -17,6 +17,5 @@ public interface FeedbackConverter {
             @Mapping(target = "fbCreateTime", expression = "java(java.time.LocalDateTime.now())"),
             @Mapping(target = "fbUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
-    Feedback saveRequest2po(SaveFeedbackRequest request);
-
+    Feedback saveRequest2Entity(FeedbackRequest.SaveRequest request);
 }

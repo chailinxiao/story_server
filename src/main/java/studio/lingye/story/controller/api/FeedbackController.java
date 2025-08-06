@@ -5,9 +5,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RestController;
-import studio.lingye.story.converter.FeedbackConverter;
-import studio.lingye.story.model.po.Feedback;
-import studio.lingye.story.model.request.SaveFeedbackRequest;
+import studio.lingye.story.model.request.FeedbackRequest;
 import studio.lingye.story.service.IFeedbackService;
 import studio.lingye.story.util.ResponseResult;
 
@@ -26,14 +24,9 @@ public class FeedbackController {
     @Autowired
     private IFeedbackService feedbackService;
 
-    @Autowired
-    private FeedbackConverter feedbackConverter;
-
     @PostMapping("save")
-    public ResponseResult<Void> save(SaveFeedbackRequest request) {
-        Feedback feedback = feedbackConverter.saveRequest2po(request);
-        feedbackService.save(feedback);
-        return ResponseResult.success();
+    public ResponseResult<Void> save(FeedbackRequest.SaveRequest request) {
+        return feedbackService.saveFeedback(request);
     }
 
 }

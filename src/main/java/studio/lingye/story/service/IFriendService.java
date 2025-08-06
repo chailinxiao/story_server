@@ -18,7 +18,7 @@ public interface IFriendService extends IService<Friend> {
      * @param request
      * @return
      */
-    ResponseResult<IPage<FriendResponse.DetailResponse>> getPageList(FriendRequest.QueryRequest request);
+    ResponseResult<IPage<FriendResponse.DetailResponse>> pageList(FriendRequest.QueryRequest request);
 
     /**
      * 创建好友关系

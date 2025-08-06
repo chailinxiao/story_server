@@ -37,7 +37,7 @@ public class FriendServiceImpl extends ServiceImpl<FriendMapper, Friend> impleme
     private FriendConverter friendConverter;
 
     @Override
-    public ResponseResult<IPage<FriendResponse.DetailResponse>> getPageList(FriendRequest.QueryRequest request) {
+    public ResponseResult<IPage<FriendResponse.DetailResponse>> pageList(FriendRequest.QueryRequest request) {
         // 分页查询朋友
         QueryWrapper<Friend> queryWrapper = buildQueryWrapper(request);
         IPage<Friend> page = this.page(new Page<>(request.getPageNum(), request.getPageSize()), queryWrapper);

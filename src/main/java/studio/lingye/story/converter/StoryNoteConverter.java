@@ -13,6 +13,8 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface StoryNoteConverter {
 
+    StoryNoteResponse.DetailResponse note2DetailResponse(StoryNote storyNote);
+
     @Mappings({
             @Mapping(target = "noteId", source = "id"),
             @Mapping(target = "noteTitle", source = "title"),
@@ -24,9 +26,5 @@ public interface StoryNoteConverter {
             @Mapping(target = "noteUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
     StoryNote publishRequest2po(StoryNoteRequest.PublishRequest request);
-
-    StoryNoteResponse note2Response(StoryNote storyNote);
-
-    List<StoryNoteResponse> noteList2Response(List<StoryNote> list);
 
 }

@@ -3,59 +3,101 @@ package studio.lingye.story.model.response;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 public class StoryUserResponse {
 
-    /**
-     * 故事ID
-     */
-    private Long suId;
+    @Data
+    public static class DetailStoryResponse {
 
-    /**
-     * 故事ID
-     */
-    private Long suStoryId;
+        /**
+         * 故事ID
+         */
+        private Long suId;
 
-    /**
-     * 用户ID
-     */
-    private Long suUserId;
+        /**
+         * 用户ID
+         */
+        private Long suUserId;
 
-    /**
-     * 用户手机号
-     */
-    private String userMobile;
+        /**
+         * 用户角色
+         */
+        private Integer suRole;
 
-    /**
-     * 用户昵称
-     */
-    private String userName;
+        /**
+         * 用户参与度
+         */
+        private Integer suEngagement;
 
-    /**
-     * 用户性别 0-报名 1-男 2-女
-     */
-    private Integer userSex;
+        private Long storyId;
 
-    /**
-     * 用户头像
-     */
-    private String userAvatar;
+        private String storyCode;
 
-    /**
-     * 用户角色
-     */
-    private Integer suRole;
+        private String storyCover;
 
-    /**
-     * 用户参与度
-     */
-    private Integer suEngagement;
+        private String storyName;
+
+        private String storyDesc;
+
+        private String storyLocation;
+
+        private Integer storyType;
+
+        private String storyTypeStr;
+
+        private LocalDateTime storyBeginTime;
+
+        private Long userNumber;
+
+        private List<StoryUserResponse.DetailUserResponse> userList;
+
+    }
+
+    @Data
+    public static class DetailUserResponse {
+
+        /**
+         * 故事ID
+         */
+        private Long suId;
+
+        /**
+         * 故事ID
+         */
+        private Long suStoryId;
+
+        /**
+         * 用户ID
+         */
+        private Long suUserId;
+
+        /**
+         * 用户角色
+         */
+        private Integer suRole;
+
+        /**
+         * 用户参与度
+         */
+        private Integer suEngagement;
+
+        /**
+         * 冗余相册开始时间
+         */
+        private LocalDateTime suStoryBeginTime;
+
+        /**
+         * 创建时间
+         */
+        private LocalDateTime suCreateTime;
 
 
-    /**
-     * 创建时间
-     */
-    private LocalDateTime suCreateTime;
+        private String userAvatar;
+
+        private String userName;
+
+    }
 
 }

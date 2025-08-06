@@ -1,33 +1,32 @@
 package studio.lingye.story.service.impl;
 
-import com.alibaba.fastjson2.JSON;
+import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import studio.lingye.story.constant.enums.LikeTypeEnum;
+import org.springframework.transaction.annotation.Transactional;
 import studio.lingye.story.converter.StoryNoteConverter;
+import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.exception.CodeMessageException;
-import studio.lingye.story.manager.StoryNoteManager;
-import studio.lingye.story.model.bo.ImageBo;
-import studio.lingye.story.model.po.Like;
 import studio.lingye.story.model.po.StoryNote;
 import studio.lingye.story.mapper.StoryNoteMapper;
 import studio.lingye.story.model.po.Story;
-import studio.lingye.story.model.request.NoteInfoRequest;
+import studio.lingye.story.model.po.User;
 import studio.lingye.story.model.request.StoryNoteRequest;
 import studio.lingye.story.model.response.StoryNoteResponse;
-import studio.lingye.story.service.ILikeService;
+import studio.lingye.story.model.response.UserResponse;
 import studio.lingye.story.service.IStoryNoteService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import studio.lingye.story.service.IStoryService;
+import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -41,7 +40,7 @@ import java.util.List;
 public class StoryNoteServiceImpl extends ServiceImpl<StoryNoteMapper, StoryNote> implements IStoryNoteService {
 
     @Autowired
-    private ILikeService likeService;
+    private IUserService userService;
 
     @Autowired
     private IStoryService storyService;
@@ -50,8 +49,33 @@ public class StoryNoteServiceImpl extends ServiceImpl<StoryNoteMapper, StoryNote
     private StoryNoteConverter storyNoteConverter;
 
     @Autowired
-    private StoryNoteManager storyNoteManager;
+    private UserConverter userConverter;
 
+    @Override
+    public ResponseResult<IPage<StoryNoteResponse.DetailResponse>> pageList(StoryNoteRequest.QueryRequest request) {
+        QueryWrapper<StoryNote> queryWrapper = buildQueryWrapper(request);
+        queryWrapper.lambda().orderByDesc(StoryNote::getNoteId);
+        IPage<StoryNote> page = this.page(new Page<>(request.getPageNum(), request.getPageSize()), queryWrapper);
+
+        List<StoryNoteResponse.DetailResponse> detailResponseList = toDetailResponseList(page.getRecords());
+        Map<Long, StoryNoteResponse.DetailResponse> collect = detailResponseList.stream().collect(Collectors.toMap(StoryNoteResponse.DetailResponse::getNoteId, e -> e));
+
+        IPage<StoryNoteResponse.DetailResponse> convert = page.convert(e -> {
+            return collect.get(e.getNoteId());
+        });
+        return ResponseResult.success(convert);
+    }
+    @Override
+    public ResponseResult<StoryNoteResponse.DetailResponse> detail(StoryNoteRequest.QueryRequest request) {
+        StoryNote note = this.getById(request.getNoteId());
+        if (note == null) {
+            return ResponseResult.error(MessageCode.STORY_NOT_FOUND);
+        }
+        List<StoryNoteResponse.DetailResponse> detailResponseList = toDetailResponseList(Collections.singletonList(note));
+        return ResponseResult.success(detailResponseList.get(0));
+    }
+
+    @Transactional
     @Override
     public ResponseResult<Void> publish(StoryNoteRequest.PublishRequest request) {
         Story story = storyService.getById(request.getStoryId());
@@ -59,80 +83,37 @@ public class StoryNoteServiceImpl extends ServiceImpl<StoryNoteMapper, StoryNote
             throw new CodeMessageException(MessageCode.STORY_NOT_FOUND);
         }
         StoryNote note = storyNoteConverter.publishRequest2po(request);
-        this.save(note);
+        this.saveOrUpdate(note);
         return ResponseResult.success();
     }
 
-    @Override
-    public ResponseResult<IPage<StoryNoteResponse>> pageMoreNote(StoryNoteRequest.QueryRequest request) {
-        if (request.getLastId() == null) {
-            request.setLastId(0L);
+    private List<StoryNoteResponse.DetailResponse> toDetailResponseList(List<StoryNote> list) {
+        if (CollUtil.isEmpty(list)) {
+            return Collections.emptyList();
         }
-        QueryWrapper<StoryNote> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda().eq(request.getStoryId() != null, StoryNote::getNoteStoryId, request.getStoryId());
-        queryWrapper.lambda().eq(request.getVisibility() != null, StoryNote::getNoteVisibility, request.getVisibility());
-        queryWrapper.lambda().orderByDesc(StoryNote::getNoteId);
-        IPage<StoryNote> page = this.page(new Page<>(request.getPageNum(), request.getPageSize()), queryWrapper);
-        return ResponseResult.success(storyNoteManager.convert2NoteResponseList(page, request.getUserId()));
-    }
+        Set<Long> userIdList = list.stream().map(StoryNote::getNoteUserId).collect(Collectors.toSet());
+        QueryWrapper<User> userQueryWrapper = new QueryWrapper<>();
+        userQueryWrapper.lambda().in(User::getUserId, userIdList);
+        List<User> users = userService.getBaseMapper().selectList(userQueryWrapper);
+        Map<Long, User> userMap = users.stream().collect(Collectors.toMap(User::getUserId, Function.identity()));
 
-    @Override
-    public ResponseResult<StoryNoteResponse> detail(NoteInfoRequest request) {
-        StoryNote note = this.getById(request.getNoteId());
-        return ResponseResult.success(storyNoteManager.toNoteResponse(note, request.getUserId()));
-    }
+        List<StoryNoteResponse.DetailResponse> retList = new ArrayList<>();
+        list.forEach(e -> {
+            User user = userMap.get(e.getNoteUserId());
+            UserResponse.DetailResponse userResponse = userConverter.entity2DetailResponse(user);
 
-    @Override
-    public boolean update(StoryNote storyNote) {
-        storyNote.setNoteImg(processImageBo(storyNote.getNoteImg()));
-        return this.updateById(storyNote);
-    }
+            StoryNoteResponse.DetailResponse detailResponse = storyNoteConverter.note2DetailResponse(e);
+            detailResponse.setUserInfo(userResponse);
+            retList.add(detailResponse);
 
-    @Override
-    public boolean like(Long noteId, Long userId) {
-        Like like = new Like();
-        like.setLikeCreateTime(LocalDateTime.now());
-        like.setLikeUpdateTime(LocalDateTime.now());
-        like.setLikeUserId(userId);
-        like.setLikeType(LikeTypeEnum.NOTE.getCode());
-        like.setLikeTargetId(noteId);
-        boolean save = likeService.save(like);
-        if (save) {
-            this.lambdaUpdate()
-                    .setSql("note_like_count=note_like_count+1")
-                    .eq(StoryNote::getNoteId, noteId)
-                    .update();
-        }
-        return save;
-    }
-
-    @Override
-    public boolean unlike(Long noteId, Long userId) {
-        QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.eq("like_user_id", userId);
-        queryWrapper.eq("like_type", LikeTypeEnum.NOTE.getCode());
-        queryWrapper.eq("like_target_id", noteId);
-        boolean remove = likeService.remove(queryWrapper);
-        if (remove) {
-            this.lambdaUpdate()
-                    .setSql("note_like_count=note_like_count-1")
-                    .eq(StoryNote::getNoteId, noteId)
-                    .update();
-        }
-        return remove;
-    }
-
-    private String processImageBo(String imgStr) {
-        if (StringUtils.isBlank(imgStr)) {
-            return null;
-        }
-        List<ImageBo> imageBoList = JSON.parseArray(imgStr, ImageBo.class);
-        imageBoList.forEach(e -> {
-            if (StringUtils.isBlank(e.getThumbnail())) {
-                e.setThumbnail(e.getUrl() + "?/0/w/200/h/200");
-            }
         });
-        return JSON.toJSONString(imageBoList);
+        return retList;
+    }
+
+    private QueryWrapper<StoryNote> buildQueryWrapper(StoryNoteRequest.QueryRequest queryRequest) {
+        QueryWrapper<StoryNote> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(queryRequest.getTargetUserId() != null, StoryNote::getNoteUserId, queryRequest.getTargetUserId());
+        return queryWrapper;
     }
 
 }

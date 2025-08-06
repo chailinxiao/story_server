@@ -11,7 +11,11 @@ public class StoryNoteRequest {
     @EqualsAndHashCode(callSuper = true)
     public static class QueryRequest extends BasePageRequest {
 
+        private Long noteId;
+
         private Long storyId;
+
+        private Long targetUserId;
 
         private Integer visibility;
 

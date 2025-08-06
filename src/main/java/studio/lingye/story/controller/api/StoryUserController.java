@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import studio.lingye.story.model.request.*;
-import studio.lingye.story.model.response.StoryResponse;
 import studio.lingye.story.model.response.StoryUserResponse;
 import studio.lingye.story.service.IStoryUserService;
 import studio.lingye.story.util.ResponseResult;
@@ -21,20 +20,40 @@ public class StoryUserController {
      * @param request
      * @return
      */
-    @GetMapping("pageMoreStory")
-    public ResponseResult<IPage<StoryResponse>> pageMoreStory(StoryUserPageMoreStoryRequest request) {
-        if (request.getLastId() == null) {
-            request.setLastId(0L);
-        }
-        return storyUserService.pageMoreStory(request);
+    @GetMapping("pageStoryList")
+    public ResponseResult<IPage<StoryUserResponse.DetailStoryResponse>> pageStoryList(StoryUserRequest.QueryRequest request) {
+        return storyUserService.pageStoryList(request);
     }
 
-    @GetMapping("pageMoreUser")
-    public ResponseResult<IPage<StoryUserResponse>> pageMoreUser(StoryUserPageMoreUserRequest request) {
-        if (request.getPageNum() == null) {
-            request.setPageNum(1);
-        }
-        return storyUserService.pageMoreUser(request);
+    /**
+     * 查询事件内的用户
+     * @param request
+     * @return
+     */
+    @GetMapping("pageUserList")
+    public ResponseResult<IPage<StoryUserResponse.DetailUserResponse>> pageUserList(StoryUserRequest.QueryRequest request) {
+        return storyUserService.pageUserList(request);
+    }
+
+
+    /**
+     * 详情
+     * @param request
+     * @return
+     */
+    @GetMapping("detail")
+    public ResponseResult<StoryUserResponse.DetailStoryResponse> detail(StoryUserRequest.QueryRequest request) {
+        return storyUserService.detail(request);
+    }
+
+    /**
+     * 创建故事
+     * @param request
+     * @return
+     */
+    @PostMapping("save")
+    public ResponseResult<Void> save(StoryUserRequest.SaveRequest request) {
+        return storyUserService.saveStory(request);
     }
 
     /**
