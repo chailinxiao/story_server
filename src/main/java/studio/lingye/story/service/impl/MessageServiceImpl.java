@@ -38,7 +38,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         smUpdateWrapper.eq(Message::getMessageUserId, request.getUserId());
         smUpdateWrapper.eq(Message::getMessageStatus, MessageStatusEnum.UNREAD.getCode());
         smUpdateWrapper.set(Message::getMessageStatus, MessageStatusEnum.READ.getCode());
-        this.update(smUpdateWrapper);
+        smUpdateWrapper.update();
         return ResponseResult.success();
     }
 

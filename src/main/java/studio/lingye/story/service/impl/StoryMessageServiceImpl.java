@@ -51,7 +51,7 @@ public class StoryMessageServiceImpl extends ServiceImpl<StoryMessageMapper, Sto
         smUpdateWrapper.eq(StoryMessage::getSmType, sm.getSmType());
         smUpdateWrapper.eq(StoryMessage::getSmProcessStatus, StoryMessageProcessStatusEnum.WAITING.getCode());
         smUpdateWrapper.set(StoryMessage::getSmProcessStatus, StoryMessageProcessStatusEnum.PROCESSED.getCode());
-        this.update(smUpdateWrapper);
+        smUpdateWrapper.update();
         return  ResponseResult.success();
     }
 
@@ -61,7 +61,7 @@ public class StoryMessageServiceImpl extends ServiceImpl<StoryMessageMapper, Sto
         smUpdateWrapper.eq(StoryMessage::getSmUserId, request.getUserId());
         smUpdateWrapper.eq(StoryMessage::getSmStatus, StoryMessageStatusEnum.UNREAD.getCode());
         smUpdateWrapper.set(StoryMessage::getSmStatus, StoryMessageStatusEnum.READ.getCode());
-        this.update(smUpdateWrapper);
+        smUpdateWrapper.update();
         return ResponseResult.success();
     }
 

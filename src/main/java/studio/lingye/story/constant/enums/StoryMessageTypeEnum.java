@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum StoryMessageTypeEnum {
-    JOIN(0, "加入事件");
+    JOIN(1, "加入事件");
 
     private final int code;
 

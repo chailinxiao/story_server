@@ -36,6 +36,9 @@ public class StoryMessageResponse {
         @ApiModelProperty("消息状态")
         private Integer smStatus;
 
+        @ApiModelProperty("消息处理状态")
+        private Integer smProcessStatus;
+
         @ApiModelProperty("创建事件")
         private Date createTime;
 
