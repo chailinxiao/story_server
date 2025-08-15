@@ -6,34 +6,34 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import studio.lingye.story.model.po.User;
-import studio.lingye.story.service.IFriendService;
-import studio.lingye.story.service.IUserService;
+import studio.lingye.story.model.po.Story;
+import studio.lingye.story.service.IStoryFriendService;
+import studio.lingye.story.service.IStoryService;
 
 @Component
-public class FriendSchedule {
+public class StoryFriendSchedule {
 
     @Autowired
-    private IFriendService friendService;
+    private IStoryService storyService;
 
     @Autowired
-    private IUserService userService;
+    private IStoryFriendService storyFriendService;
 
-//    @Scheduled(initialDelay = 1, fixedRate = Long.MAX_VALUE)
+    @Scheduled(cron = "0 0 23 * * ?")
     public void reBuildFriend() {
         int pageNum = 1;
         int pageSize = 100;
         boolean hasMore = true;
         while (hasMore) {
-            QueryWrapper<User> userQueryWrapper = new QueryWrapper<>();
-            userQueryWrapper.lambda().orderByAsc(User::getUserId);
-            IPage<User> page = userService.page(new Page<>(pageNum, pageSize), userQueryWrapper);
+            QueryWrapper<Story> userQueryWrapper = new QueryWrapper<>();
+            userQueryWrapper.lambda().orderByAsc(Story::getStoryId);
+            IPage<Story> page = storyService.page(new Page<>(pageNum, pageSize), userQueryWrapper);
             if (page.getRecords().size() < pageSize) {
                 hasMore = false;
             }
             pageNum++;
             page.getRecords().forEach(e -> {
-                friendService.createFriendByUser(e.getUserId());
+                storyFriendService.rebuild(e.getStoryId());
             });
         }
     }

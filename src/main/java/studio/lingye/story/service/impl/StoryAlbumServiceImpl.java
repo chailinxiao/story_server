@@ -12,20 +12,16 @@ import org.springframework.transaction.annotation.Transactional;
 import studio.lingye.story.converter.StoryAlbumConverter;
 import studio.lingye.story.converter.StoryAlbumPhotoConverter;
 import studio.lingye.story.mapper.StoryAlbumMapper;
-import studio.lingye.story.model.po.StoryAlbum;
-import studio.lingye.story.model.po.StoryAlbumPhoto;
+import studio.lingye.story.model.po.*;
 import studio.lingye.story.model.request.StoryAlbumPhotoRequest;
 import studio.lingye.story.model.request.StoryAlbumRequest;
 import studio.lingye.story.model.response.StoryAlbumPhotoResponse;
 import studio.lingye.story.model.response.StoryAlbumResponse;
-import studio.lingye.story.service.IStoryAlbumPhotoService;
-import studio.lingye.story.service.IStoryAlbumService;
+import studio.lingye.story.service.*;
 import studio.lingye.story.util.ResponseResult;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -44,6 +40,15 @@ public class StoryAlbumServiceImpl extends ServiceImpl<StoryAlbumMapper, StoryAl
 
     @Autowired
     private IStoryAlbumPhotoService storyAlbumPhotoService;
+
+    @Autowired
+    private IStoryScheduleService storyScheduleService;
+
+    @Autowired
+    private IStoryService storyService;
+
+    @Autowired
+    private ILabelService labelService;
 
     @Autowired
     private StoryAlbumPhotoConverter storyAlbumPhotoConverter;
@@ -71,6 +76,14 @@ public class StoryAlbumServiceImpl extends ServiceImpl<StoryAlbumMapper, StoryAl
     @Transactional
     public ResponseResult<Void> save(StoryAlbumRequest.SaveRequest request) {
         StoryAlbum storyAlbum = storyAlbumConverter.saveRequest2Entity(request);
+        if (storyAlbum.getSaStoryScheduleId() == null) {
+            Story story = storyService.getById(request.getSaStoryId());
+            StorySchedule storySchedule = new StorySchedule();
+            storySchedule.setSsStoryId(story.getStoryId());
+            storySchedule.setSsTitle(story.getStoryName());
+            storyScheduleService.save(storySchedule);
+            storyAlbum.setSaStoryScheduleId(storySchedule.getSsId());
+        }
         this.saveOrUpdate(storyAlbum);
         List<StoryAlbumPhotoRequest.SaveRequest> photoList = JSON.parseArray(request.getSpaListStr(), StoryAlbumPhotoRequest.SaveRequest.class);
         List<StoryAlbumPhoto> storyAlbumPhotoList = new ArrayList<>();
@@ -109,11 +122,26 @@ public class StoryAlbumServiceImpl extends ServiceImpl<StoryAlbumMapper, StoryAl
     }
 
     private List<StoryAlbumResponse.DetailResponse> toDetailResponseList(List<StoryAlbum> storyAlbumList) {
-        List<Long> collect = storyAlbumList.stream().map(StoryAlbum::getSaId).collect(Collectors.toList());
+        Set<Long> labelIdSet = new HashSet<>();
+        Set<Long> saIdSet = new HashSet<>();
+        storyAlbumList.forEach(e -> {
+            labelIdSet.add(e.getSaLabel());
+            saIdSet.add(e.getSaId());
+        });
+        Map<Long, Label> labelMap ;
+        if (CollUtil.isNotEmpty(labelIdSet)) {
+            QueryWrapper<Label> labelQueryWrapper = new QueryWrapper<>();
+            labelQueryWrapper.lambda().in(Label::getLabelId, labelIdSet);
+            List<Label> labelList = labelService.list(labelQueryWrapper);
+            labelMap = labelList.stream().collect(Collectors.toMap(Label::getLabelId, Function.identity()));
+        } else {
+            labelMap = new HashMap<>();
+        }
+
         Map<Long, List<StoryAlbumPhoto>> photoMap;
-        if (CollUtil.isNotEmpty(collect)) {
+        if (CollUtil.isNotEmpty(saIdSet)) {
             QueryWrapper<StoryAlbumPhoto> sapQueryWrapper = new QueryWrapper<>();
-            sapQueryWrapper.lambda().in(StoryAlbumPhoto::getSapSaId, collect);
+            sapQueryWrapper.lambda().in(StoryAlbumPhoto::getSapSaId, saIdSet);
             List<StoryAlbumPhoto> list = storyAlbumPhotoService.list(sapQueryWrapper);
             photoMap = list.stream().collect(Collectors.groupingBy(StoryAlbumPhoto::getSapSaId));
         } else {
@@ -122,6 +150,10 @@ public class StoryAlbumServiceImpl extends ServiceImpl<StoryAlbumMapper, StoryAl
         List<StoryAlbumResponse.DetailResponse> detailResponseList = new ArrayList<>();
         storyAlbumList.forEach(storySchedule -> {
             StoryAlbumResponse.DetailResponse detailResponse = storyAlbumConverter.entity2DetailResponse(storySchedule);
+            Label label = labelMap.get(storySchedule.getSaLabel());
+            if (label != null) {
+                detailResponse.setLabelName(label.getLabelName());
+            }
             List<StoryAlbumPhoto> storyAlbumPhotos = photoMap.getOrDefault(storySchedule.getSaId(), new ArrayList<>());
             List<StoryAlbumPhotoResponse.DetailResponse> detailResponses = storyAlbumPhotoConverter.entity2DetailResponseList(storyAlbumPhotos);
             detailResponse.setSaPhotoCount(storyAlbumPhotos.size());

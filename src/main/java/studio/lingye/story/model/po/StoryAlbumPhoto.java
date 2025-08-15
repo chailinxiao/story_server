@@ -56,14 +56,4 @@ public class StoryAlbumPhoto extends BaseEntity {
      */
     private Integer sapSize;
 
-    /**
-     * 创建时间
-     */
-    private LocalDateTime sapCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime sapUpdateTime;
-
 }

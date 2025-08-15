@@ -60,4 +60,11 @@ public interface IStoryUserService extends IService<StoryUser> {
      */
     ResponseResult<Void> quit(StoryUserRequest.QuitRequest request);
 
+    /**
+     * 处理消息
+     * @param request
+     * @return
+     */
+    ResponseResult<Void> process(StoryMessageRequest.ProcessRequest request);
+
 }

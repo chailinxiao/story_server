@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import studio.lingye.story.model.request.UserRequest;
+import studio.lingye.story.model.request.base.BaseRequest;
 import studio.lingye.story.model.response.UserResponse;
 import studio.lingye.story.service.IUserService;
 import studio.lingye.story.util.ResponseResult;
@@ -33,6 +34,11 @@ public class UserController {
        return userService.saveUser(request);
     }
 
+    /**
+     * 用户详情
+     * @param request
+     * @return
+     */
     @GetMapping("detail")
     public ResponseResult<UserResponse.DetailResponse> detail(UserRequest.QueryRequest request) {
         return userService.detail(request);
@@ -46,6 +52,26 @@ public class UserController {
     @DeleteMapping("revoke")
     public ResponseResult<Void> revoke(UserRequest.ForgetPasswordRequest request) {
         return userService.revoke(request);
+    }
+
+    /**
+     * 未读消息
+     * @param baseRequest
+     * @return
+     */
+    @GetMapping("unreadMsg")
+    public ResponseResult<UserResponse.UnreadMsgResponse> unreadMsg(BaseRequest baseRequest) {
+        return userService.unreadMsg(baseRequest);
+    }
+
+    /**
+     * 看板
+     * @param baseRequest
+     * @return
+     */
+    @GetMapping("dashboard")
+    public ResponseResult<UserResponse.DashboardResponse> dashboard(BaseRequest baseRequest) {
+        return userService.dashboard(baseRequest);
     }
 
 }

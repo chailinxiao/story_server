@@ -44,7 +44,7 @@ public class StoryAlbum extends BaseEntity {
     /**
      * 描述
      */
-    private String saLabel;
+    private Long saLabel;
 
     /**
      * 相册封面
@@ -55,15 +55,5 @@ public class StoryAlbum extends BaseEntity {
      * 相册中照片数量
      */
     private Integer saPhotoCount;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime saCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime saUpdateTime;
 
 }

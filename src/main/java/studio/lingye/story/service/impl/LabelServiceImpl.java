@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import studio.lingye.story.converter.LabelConverter;
 import studio.lingye.story.mapper.LabelMapper;
 import studio.lingye.story.model.po.Label;
@@ -39,8 +40,29 @@ public class LabelServiceImpl extends ServiceImpl<LabelMapper, Label> implements
         return ResponseResult.success(convert);
     }
 
+    @Transactional
+    @Override
+    public ResponseResult<Void> saveLabel(LabelRequest.SaveRequest saveRequest) {
+        Label label = this.getById(saveRequest.getLabelId());
+        if (label == null) {
+            label = new Label();
+        }
+        label.setLabelName(saveRequest.getLabelName());
+        label.setLabelUserId(saveRequest.getUserId());
+        label.setLabelCount(0);
+        this.saveOrUpdate(label);
+        return ResponseResult.success();
+    }
+
+    @Override
+    public ResponseResult<Void> removeLabel(LabelRequest.QueryRequest queryRequest) {
+        this.removeById(queryRequest.getLabelId());
+        return ResponseResult.success();
+    }
+
     private QueryWrapper<Label> buildQueryWrapper(LabelRequest.QueryRequest request) {
         QueryWrapper<Label> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(Label::getLabelUserId, request.getUserId());
         return queryWrapper;
     }
 }

@@ -71,14 +71,5 @@ public class StoryNote extends BaseEntity {
 
     private Integer noteLikeCount;
 
-    /**
-     * 创建时间
-     */
-    private LocalDateTime noteCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime noteUpdateTime;
 
 }

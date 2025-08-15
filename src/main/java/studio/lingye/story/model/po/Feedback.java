@@ -44,15 +44,4 @@ public class Feedback extends Model {
      */
     private String fbContent;
 
-    /**
-     * 创建时间
-     */
-    private LocalDateTime fbCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime fbUpdateTime;
-
-
 }

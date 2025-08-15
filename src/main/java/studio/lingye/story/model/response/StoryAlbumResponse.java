@@ -3,6 +3,7 @@ package studio.lingye.story.model.response;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -39,7 +40,9 @@ public class StoryAlbumResponse {
         /**
          * 描述
          */
-        private String saLabel;
+        private Integer saLabel;
+
+        private String labelName;
 
         /**
          * 相册封面
@@ -54,12 +57,7 @@ public class StoryAlbumResponse {
         /**
          * 创建时间
          */
-        private LocalDateTime saCreateTime;
-
-        /**
-         * 更新时间
-         */
-        private LocalDateTime saUpdateTime;
+        private Date createTime;
 
         /**
          * 相片列表

@@ -3,6 +3,7 @@ package studio.lingye.story.service;
 import studio.lingye.story.model.po.User;
 import com.baomidou.mybatisplus.extension.service.IService;
 import studio.lingye.story.model.request.UserRequest;
+import studio.lingye.story.model.request.base.BaseRequest;
 import studio.lingye.story.model.response.UserResponse;
 import studio.lingye.story.util.ResponseResult;
 
@@ -43,4 +44,17 @@ public interface IUserService extends IService<User> {
      */
     void register(User user);
 
+    /**
+     * 未读消息
+     * @param baseRequest
+     * @return
+     */
+    ResponseResult<UserResponse.UnreadMsgResponse> unreadMsg(BaseRequest baseRequest);
+
+    /**
+     * 看板
+     * @param baseRequest
+     * @return
+     */
+    ResponseResult<UserResponse.DashboardResponse> dashboard(BaseRequest baseRequest);
 }

@@ -3,6 +3,8 @@ package studio.lingye.story.model.po;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import java.time.LocalDateTime;
+import java.util.Date;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import studio.lingye.story.model.po.base.BaseEntity;
@@ -58,7 +60,7 @@ public class Story extends BaseEntity {
     /**
      * 故事类型
      */
-    private Integer storyType;
+    private Long storyType;
 
     /**
      * 故事是否只读
@@ -68,17 +70,6 @@ public class Story extends BaseEntity {
     /**
      * 故事开始事件
      */
-    private LocalDateTime storyBeginTime;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime storyCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime storyUpdateTime;
-
+    private Date storyBeginTime;
 
 }

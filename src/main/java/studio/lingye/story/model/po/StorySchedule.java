@@ -28,14 +28,4 @@ public class StorySchedule extends BaseEntity {
      */
     private String ssTitle;
 
-    /**
-     * 创建时间
-     */
-    private LocalDateTime ssCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime ssUpdateTime;
-
 }

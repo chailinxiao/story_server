@@ -4,7 +4,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import studio.lingye.story.model.request.base.BasePageRequest;
 
-public class FriendRequest {
+public class StoryFriendRequest {
 
     /**
      * 查询用

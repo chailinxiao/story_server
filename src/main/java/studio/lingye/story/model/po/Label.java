@@ -18,6 +18,8 @@ public class Label extends BaseEntity {
     @TableId(type = IdType.AUTO)
     private Long labelId;
 
+    private Long labelUserId;
+
     /**
      * 用户密码
      */
@@ -34,18 +36,8 @@ public class Label extends BaseEntity {
     private String labelDesc;
 
     /**
-     * 是否删除
+     * 用户性别 0-报名 1-男 2-女
      */
-    private Integer isDelete;
-
-    /**
-     * 创建时间
-     */
-    private Date labelCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private Date labelUpdateTime;
+    private Integer labelCount;
 
 }

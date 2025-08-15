@@ -1,10 +1,16 @@
 package studio.lingye.story.model.request;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import studio.lingye.story.model.request.base.BasePageRequest;
 import studio.lingye.story.model.request.base.BaseRequest;
 
+import java.util.Date;
 import java.util.List;
 
 public class StoryUserRequest {
@@ -27,23 +33,29 @@ public class StoryUserRequest {
 
     @Data
     @EqualsAndHashCode(callSuper = true)
+    @ApiModel("保存事件")
     public static class SaveRequest extends BaseRequest {
 
-        private Long saId;
+        @ApiModelProperty("事件ID")
+        private Long storyId;
 
-        private Long saStoryId;
+        @ApiModelProperty("事件封面")
+        private String storyCover;
 
-        private Long saStoryScheduleId;
+        @ApiModelProperty("故事名称")
+        private String storyName;
 
-        private String saTitle;
+        @ApiModelProperty("故事描述")
+        private String storyDesc;
 
-        private String saDesc;
+        @ApiModelProperty("故事标签名称")
+        private String storyLocation;
 
-        private String saLabel;
+        @ApiModelProperty("故事标签名称")
+        private Integer storyType;
 
-        private String saCover;
-
-        private String spaListStr;
+        @ApiModelProperty("故事开始事件")
+        private String storyBeginTimeStr;
     }
 
 
@@ -53,6 +65,8 @@ public class StoryUserRequest {
     public static class JoinRequest extends BaseRequest {
 
         private Long storyId;
+
+        private String storyCode;
 
         /**
          * 用户角色

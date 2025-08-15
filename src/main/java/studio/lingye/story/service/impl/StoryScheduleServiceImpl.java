@@ -18,7 +18,7 @@ import studio.lingye.story.util.ResponseResult;
 import java.util.List;
 
 @Service
-public class IStoryScheduleServiceImpl extends ServiceImpl<StoryScheduleMapper, StorySchedule> implements IStoryScheduleService {
+public class StoryScheduleServiceImpl extends ServiceImpl<StoryScheduleMapper, StorySchedule> implements IStoryScheduleService {
 
     @Autowired
     private StoryScheduleConverter storyScheduleConverter;

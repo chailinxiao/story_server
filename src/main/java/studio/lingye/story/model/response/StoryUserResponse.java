@@ -3,6 +3,7 @@ package studio.lingye.story.model.response;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -43,11 +44,13 @@ public class StoryUserResponse {
 
         private String storyLocation;
 
-        private Integer storyType;
+        private Long storyType;
+
+        private String categoryName;
 
         private String storyTypeStr;
 
-        private LocalDateTime storyBeginTime;
+        private Date storyBeginTime;
 
         private Long userNumber;
 

@@ -62,6 +62,12 @@
 			<version>0.0.4</version>
 		</dependency>
 
+		<dependency>
+			<groupId>com.github.xiaoymin</groupId>
+			<artifactId>knife4j-spring-boot-starter</artifactId>
+			<version>2.0.9</version>
+		</dependency>
+
 		<!-- OSS -->
 		<dependency>
 			<groupId>com.qiniu</groupId>

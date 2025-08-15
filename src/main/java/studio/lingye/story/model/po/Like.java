@@ -40,14 +40,5 @@ public class Like extends Model {
      */
     private Long likeTargetId;
 
-    /**
-     * 创建时间
-     */
-    private LocalDateTime likeCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime likeUpdateTime;
 
 }

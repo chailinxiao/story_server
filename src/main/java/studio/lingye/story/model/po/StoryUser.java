@@ -3,6 +3,10 @@ package studio.lingye.story.model.po;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import java.time.LocalDateTime;
+import java.util.Date;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import studio.lingye.story.model.po.base.BaseEntity;
@@ -17,48 +21,29 @@ import studio.lingye.story.model.po.base.BaseEntity;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
+@ApiModel("事件中的成员")
 public class StoryUser extends BaseEntity {
 
-    /**
-     * 故事ID
-     */
     @TableId(value = "su_id", type = IdType.AUTO)
+    @ApiModelProperty("ID")
     private Long suId;
 
-    /**
-     * 故事ID
-     */
+    @ApiModelProperty("故事ID")
     private Long suStoryId;
 
-    /**
-     * 用户ID
-     */
+    @ApiModelProperty("用户ID")
     private Long suUserId;
 
-    /**
-     * 用户角色
-     */
+    @ApiModelProperty("用户角色")
     private Integer suRole;
 
-    /**
-     * 用户参与度
-     */
+    @ApiModelProperty("用户参与度")
     private Integer suEngagement;
 
-    /**
-     * 冗余相册开始时间
-     */
-    private LocalDateTime suStoryBeginTime;
+    @ApiModelProperty("状态")
+    private Integer suStatus;
 
-    /**
-     * 创建时间
-     */
-    private LocalDateTime suCreateTime;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime suUpdateTime;
-
+    @ApiModelProperty("冗余相册开始时间")
+    private Date suStoryBeginTime;
 
 }

@@ -1,26 +1,39 @@
 package studio.lingye.story.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import studio.lingye.story.client.avatar.MultiAvatarClient;
 import studio.lingye.story.constant.SystemConstant;
+import studio.lingye.story.constant.enums.MessageStatusEnum;
+import studio.lingye.story.constant.enums.StoryUserStatusEnum;
 import studio.lingye.story.constant.enums.YesOrNoEnum;
+import studio.lingye.story.converter.MessageConverter;
+import studio.lingye.story.converter.StoryMessageConverter;
 import studio.lingye.story.converter.UserConverter;
 import studio.lingye.story.exception.CodeMessageException;
-import studio.lingye.story.model.po.User;
+import studio.lingye.story.model.po.*;
 import studio.lingye.story.mapper.UserMapper;
 import studio.lingye.story.model.request.UserRequest;
+import studio.lingye.story.model.request.base.BaseRequest;
+import studio.lingye.story.model.response.MessageResponse;
+import studio.lingye.story.model.response.StoryFriendResponse;
+import studio.lingye.story.model.response.StoryMessageResponse;
 import studio.lingye.story.model.response.UserResponse;
-import studio.lingye.story.service.IStoryService;
-import studio.lingye.story.service.IUserService;
+import studio.lingye.story.service.*;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import studio.lingye.story.util.MessageCode;
 import studio.lingye.story.util.ResponseResult;
 
-import java.time.LocalDateTime;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -34,12 +47,37 @@ import java.time.LocalDateTime;
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IUserService {
 
     @Autowired
+    private IMessageService messageService;
+
+    @Autowired
+    private IStoryMessageService storyMessageService;
+
+    @Autowired
     private IStoryService storyService;
 
     @Autowired
-    private MultiAvatarClient multiAvatarClient;
+    private IStoryUserService storyUserService;
+
+    @Autowired
+    private IStoryAlbumService storyAlbumService;
+
+    @Autowired
+    private IStoryFriendService storyFriendService;
+
+    @Autowired
+    private ICategoryService categoryService;
+
+    @Autowired
+    private ILabelService labelService;
+
     @Autowired
     private UserConverter userConverter;
+
+    @Autowired
+    private MessageConverter messageConverter;
+
+    @Autowired
+    private StoryMessageConverter storyMessageConverter;
 
     @Override
     public ResponseResult<Void> saveUser(UserRequest.SaveRequest request) {
@@ -49,7 +87,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         }
         User forUpdate = new User();
         forUpdate.setUserId(user.getUserId());
-        forUpdate.setUserUpdateTime(LocalDateTime.now());
         if (request.getUserSex() != null) {
             forUpdate.setUserSex(request.getUserSex());
         }
@@ -93,7 +130,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         }
         user.setUserName("已注销");
         user.setUserAvatar(SystemConstant.DEFAULT_AVATAR);
-        user.setUserUpdateTime(LocalDateTime.now());
         user.setIsDelete(YesOrNoEnum.YES.getCode());
         this.updateById(user);
         return ResponseResult.success();
@@ -109,12 +145,173 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         }
         user.setUserName(user.getLoginName());
         user.setUserAvatar(SystemConstant.DEFAULT_AVATAR);
-        user.setUserCreateTime(LocalDateTime.now());
-        user.setUserUpdateTime(LocalDateTime.now());
-        boolean save = this.save(user);
-//        if (save) {
-//            storyService.join(user.getUserId(), SystemConstant.EXAMPLE_STORY_CODE);
-//        }
+        this.save(user);
+    }
+
+    @Override
+    public ResponseResult<UserResponse.UnreadMsgResponse> unreadMsg(BaseRequest request) {
+        // 消息数据
+        QueryWrapper<Message> messageQueryWrapper = new QueryWrapper<>();
+        messageQueryWrapper.lambda().eq(Message::getMessageUserId, request.getUserId());
+        messageQueryWrapper.lambda().orderByDesc(Message::getCreateTime);
+        List<Message> messageList = messageService.list(messageQueryWrapper);
+        MessageResponse.DetailResponse lastMsg = null;
+        if (CollUtil.isNotEmpty(messageList)) {
+            Message message = messageList.get(0);
+            lastMsg = messageConverter.entity2DetailResponse(message);
+        }
+        messageQueryWrapper.lambda().eq(Message::getMessageStatus, MessageStatusEnum.UNREAD.getCode());
+        int unreadMsgCount = messageService.count(messageQueryWrapper);
+        // 事件消息数据
+        QueryWrapper<StoryMessage> smQueryWrapper = new QueryWrapper<>();
+        smQueryWrapper.lambda().eq(StoryMessage::getSmUserId, request.getUserId());
+        smQueryWrapper.lambda().orderByDesc(StoryMessage::getCreateTime);
+        List<StoryMessage> smList = storyMessageService.list(smQueryWrapper);
+        StoryMessageResponse.DetailResponse lastSm = null;
+        if (CollUtil.isNotEmpty(smList)) {
+            StoryMessage message = smList.get(0);
+            lastSm = storyMessageConverter.entity2DetailResponse(message);
+        }
+        smQueryWrapper.lambda().eq(StoryMessage::getSmStatus, MessageStatusEnum.UNREAD.getCode());
+        int unreadSmCount = storyMessageService.count(smQueryWrapper);
+        // 组装返回
+        UserResponse.UnreadMsgResponse unreadMsgResponse = new UserResponse.UnreadMsgResponse();
+        unreadMsgResponse.setUnreadMsgCount(unreadMsgCount);
+        unreadMsgResponse.setLastMsg(lastMsg);
+        unreadMsgResponse.setUnreadSmCount(unreadSmCount);
+        unreadMsgResponse.setLastSm(lastSm);
+        return ResponseResult.success(unreadMsgResponse);
+    }
+
+    @Override
+    public ResponseResult<UserResponse.DashboardResponse> dashboard(BaseRequest request) {
+        QueryWrapper<StoryUser> suQueryWrapper = new QueryWrapper<>();
+        suQueryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
+        suQueryWrapper.lambda().eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getValue());
+        List<StoryUser> suList = storyUserService.list(suQueryWrapper);
+        int storyCount = 0;
+        AtomicReference<Date> startStoryDate = new AtomicReference<>(null);
+        AtomicReference<Date> endStoryDate = new AtomicReference<>(null);
+        List<UserResponse.DashboardMonthItem> dashboardMonthItemList = new ArrayList<>();
+        List<UserResponse.DashboardCategoryItem> dashboardCategoryItemList = new ArrayList<>();
+        List<UserResponse.DashboardLabelItem> dashboardLabelItemList = new ArrayList<>();
+        if (CollUtil.isNotEmpty(suList)) {
+            storyCount = suList.size();
+            Set<Long> storyIdList = suList.stream().map(StoryUser::getSuStoryId).collect(Collectors.toSet());
+            // 查询分类
+            QueryWrapper<Category> categoryQueryWrapper = new QueryWrapper<>();
+            categoryQueryWrapper.lambda().eq(Category::getCategoryUserId, request.getUserId());
+            List<Category> categoryList = categoryService.list(categoryQueryWrapper);
+            Map<Long, Category> categoryMap = categoryList.stream().collect(Collectors.toMap(Category::getCategoryId, Function.identity()));
+            // 查询标签
+            QueryWrapper<Label> labelQueryWrapper = new QueryWrapper<>();
+            labelQueryWrapper.lambda().eq(Label::getLabelUserId, request.getUserId());
+            List<Label> labelList = labelService.list(labelQueryWrapper);
+            Map<Long, Label> labelMap = labelList.stream().collect(Collectors.toMap(Label::getLabelId, Function.identity()));
+            // 查询事件
+            QueryWrapper<Story> storyQueryWrapper = new QueryWrapper<>();
+            storyQueryWrapper.lambda().in(Story::getStoryId, storyIdList);
+            List<Story> storyList = storyService.list(storyQueryWrapper);
+            Map<String, Map<Long, AtomicInteger>> monthInfo = new HashMap<>();
+            Map<Long, AtomicInteger> categoryInfo = new HashMap<>();
+            storyList.forEach(e -> {
+                if (startStoryDate.get() == null || e.getStoryBeginTime().after(startStoryDate.get())) {
+                    startStoryDate.set(e.getStoryBeginTime());
+                }
+                if (endStoryDate.get() == null || e.getStoryBeginTime().before(endStoryDate.get())) {
+                    endStoryDate.set(e.getStoryBeginTime());
+                }
+                // 月视图下分类数量
+                String format = DateUtil.format(e.getStoryBeginTime(), DatePattern.NORM_MONTH_FORMAT);
+                Map<Long, AtomicInteger> monthCategoryMap = monthInfo.computeIfAbsent(format, k -> new HashMap<>());
+                AtomicInteger monthCategoryCounter = monthCategoryMap.computeIfAbsent(e.getStoryType(), k -> new AtomicInteger(0));
+                monthCategoryCounter.incrementAndGet();
+                // 总分类数量
+                AtomicInteger categoryCounter = categoryInfo.computeIfAbsent(e.getStoryType(), k -> new AtomicInteger(0));
+                categoryCounter.incrementAndGet();
+            });
+            // 查询活动
+            QueryWrapper<StoryAlbum> saQueryWrapper = new QueryWrapper<>();
+            saQueryWrapper.lambda().in(StoryAlbum::getSaStoryId, storyIdList);
+            saQueryWrapper.lambda().groupBy(StoryAlbum::getSaLabel);
+            saQueryWrapper.select("sa_label, count(1) as sa_photo_count");
+            List<StoryAlbum> list = storyAlbumService.list(saQueryWrapper);
+
+            for (Map.Entry<String, Map<Long, AtomicInteger>> entry : monthInfo.entrySet()) {
+                List<UserResponse.DashboardCategoryItem> categoryItemList = new ArrayList<>();
+                for (Map.Entry<Long, AtomicInteger> categoryEntry : entry.getValue().entrySet()) {
+                    UserResponse.DashboardCategoryItem dashboardCategoryItem = new UserResponse.DashboardCategoryItem();
+                    dashboardCategoryItem.setCategoryId(categoryEntry.getKey());
+                    dashboardCategoryItem.setCount(categoryEntry.getValue().get());
+                    Category category = categoryMap.get(categoryEntry.getKey());
+                    if (category != null) {
+                        dashboardCategoryItem.setCategoryName(category.getCategoryName());
+                    }
+                    categoryItemList.add(dashboardCategoryItem);
+                }
+                UserResponse.DashboardMonthItem dashboardMonthItem = new UserResponse.DashboardMonthItem();
+                dashboardMonthItem.setMonthStr(entry.getKey());
+                dashboardMonthItem.setCategoryList(categoryItemList);
+                dashboardMonthItemList.add(dashboardMonthItem);
+            }
+            for (Map.Entry<Long, AtomicInteger> categoryEntry : categoryInfo.entrySet()) {
+                UserResponse.DashboardCategoryItem dashboardCategoryItem = new UserResponse.DashboardCategoryItem();
+                dashboardCategoryItem.setCategoryId(categoryEntry.getKey());
+                dashboardCategoryItem.setCount(categoryEntry.getValue().get());
+                Category category = categoryMap.get(categoryEntry.getKey());
+                if (category != null) {
+                    dashboardCategoryItem.setCategoryName(category.getCategoryName());
+                }
+                dashboardCategoryItemList.add(dashboardCategoryItem);
+            }
+            list.forEach(e -> {
+                UserResponse.DashboardLabelItem dashboardLabelItem = new UserResponse.DashboardLabelItem();
+                dashboardLabelItem.setLabelId(e.getSaLabel());
+                dashboardLabelItem.setCount(e.getSaPhotoCount());
+                Label label = labelMap.get(e.getSaLabel());
+                if (label != null) {
+                    dashboardLabelItem.setLabelName(label.getLabelName());
+                }
+                dashboardLabelItemList.add(dashboardLabelItem);
+            });
+        }
+
+        QueryWrapper<StoryFriend> sfQueryWrapper = new QueryWrapper<>();
+        sfQueryWrapper.lambda().eq(StoryFriend::getSfMineId, request.getUserId());
+        sfQueryWrapper.lambda().groupBy(StoryFriend::getSfFriendId);
+        sfQueryWrapper.select("sf_friend_id, sum(sf_engagement) as sf_engagement, count(1) as sf_story_id");
+        List<StoryFriend> sfList = storyFriendService.list(sfQueryWrapper);
+        Set<Long> friendIdList = sfList.stream().map(StoryFriend::getSfFriendId).collect(Collectors.toSet());
+        QueryWrapper<User> friendQueryWrapper = new QueryWrapper<>();
+        friendQueryWrapper.lambda().in(User::getUserId, friendIdList);
+        List<User> friendList = this.list(friendQueryWrapper);
+        Map<Long, User> friendMap = friendList.stream().collect(Collectors.toMap(User::getUserId, Function.identity()));
+
+        List<StoryFriendResponse.FriendResponse> friendResponseList = new ArrayList<>();
+        sfList.forEach(e -> {
+            StoryFriendResponse.FriendResponse friendResponse = new StoryFriendResponse.FriendResponse();
+            friendResponse.setSfFriendId(e.getSfFriendId());
+            friendResponse.setSfEngagement(e.getSfEngagement());
+            friendResponse.setStoryCount(e.getSfStoryId().intValue());
+            User user = friendMap.get(e.getSfFriendId());
+            if (user != null ) {
+                friendResponse.setFriendName(user.getUserName());
+                friendResponse.setFriendSex(user.getUserSex());
+                friendResponse.setFriendAvatar(user.getUserAvatar());
+                friendResponse.setFriendBrief(user.getUserBrief());
+            }
+            friendResponseList.add(friendResponse);
+        });
+
+        UserResponse.DashboardResponse dashboardResponse = new UserResponse.DashboardResponse();
+        dashboardResponse.setStoryCount(storyCount);
+        dashboardResponse.setStartStoryDate(startStoryDate.get());
+        dashboardResponse.setEndStoryDate(endStoryDate.get());
+        dashboardResponse.setMonthView(dashboardMonthItemList);
+        dashboardResponse.setCategoryList(dashboardCategoryItemList);
+        dashboardResponse.setLabelList(dashboardLabelItemList);
+        dashboardResponse.setFriendList(friendResponseList);
+        return ResponseResult.success(dashboardResponse);
     }
 
 }

@@ -14,8 +14,6 @@ public interface FeedbackConverter {
             @Mapping(target = "fbUserId", source = "userId"),
             @Mapping(target = "fbType", source = "type"),
             @Mapping(target = "fbContent", source = "content"),
-            @Mapping(target = "fbCreateTime", expression = "java(java.time.LocalDateTime.now())"),
-            @Mapping(target = "fbUpdateTime", expression = "java(java.time.LocalDateTime.now())")
     })
     Feedback saveRequest2Entity(FeedbackRequest.SaveRequest request);
 }

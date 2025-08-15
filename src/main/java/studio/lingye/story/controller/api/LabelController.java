@@ -2,9 +2,7 @@ package studio.lingye.story.controller.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import studio.lingye.story.model.request.LabelRequest;
 import studio.lingye.story.model.response.LabelResponse;
 import studio.lingye.story.service.ILabelService;
@@ -27,4 +25,21 @@ public class LabelController {
         return labelService.pageList(request);
     }
 
+    /**
+     * 保存事件行程
+     * @param request
+     * @return
+     */
+    @PostMapping("save")
+    public ResponseResult<Void> save(LabelRequest.SaveRequest request) {
+        return labelService.saveLabel(request);
+    }
+
+    /**
+     * 删除事件行程
+     */
+    @DeleteMapping("remove")
+    public ResponseResult<Void> remove(LabelRequest.QueryRequest request) {
+        return labelService.removeLabel(request);
+    }
 }
