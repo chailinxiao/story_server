@@ -275,18 +275,21 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
                 dashboardLabelItemList.add(dashboardLabelItem);
             });
         }
-
         QueryWrapper<StoryFriend> sfQueryWrapper = new QueryWrapper<>();
         sfQueryWrapper.lambda().eq(StoryFriend::getSfMineId, request.getUserId());
         sfQueryWrapper.lambda().groupBy(StoryFriend::getSfFriendId);
         sfQueryWrapper.select("sf_friend_id, sum(sf_engagement) as sf_engagement, count(1) as sf_story_id");
         List<StoryFriend> sfList = storyFriendService.list(sfQueryWrapper);
-        Set<Long> friendIdList = sfList.stream().map(StoryFriend::getSfFriendId).collect(Collectors.toSet());
-        QueryWrapper<User> friendQueryWrapper = new QueryWrapper<>();
-        friendQueryWrapper.lambda().in(User::getUserId, friendIdList);
-        List<User> friendList = this.list(friendQueryWrapper);
-        Map<Long, User> friendMap = friendList.stream().collect(Collectors.toMap(User::getUserId, Function.identity()));
-
+        Map<Long, User> friendMap;
+        if (CollUtil.isNotEmpty(sfList)) {
+            Set<Long> friendIdList = sfList.stream().map(StoryFriend::getSfFriendId).collect(Collectors.toSet());
+            QueryWrapper<User> friendQueryWrapper = new QueryWrapper<>();
+            friendQueryWrapper.lambda().in(User::getUserId, friendIdList);
+            List<User> friendList = this.list(friendQueryWrapper);
+            friendMap = friendList.stream().collect(Collectors.toMap(User::getUserId, Function.identity()));
+        } else {
+            friendMap = new HashMap<>();
+        }
         List<StoryFriendResponse.FriendResponse> friendResponseList = new ArrayList<>();
         sfList.forEach(e -> {
             StoryFriendResponse.FriendResponse friendResponse = new StoryFriendResponse.FriendResponse();
