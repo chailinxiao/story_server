@@ -62,6 +62,7 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
             request.setTargetUserId(request.getUserId());
         }
         QueryWrapper<StoryUser> queryWrapper = buildQueryWrapper(request);
+        queryWrapper.lambda().eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getCode());
         queryWrapper.lambda().orderByDesc(StoryUser::getSuStoryBeginTime);
         IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
         IPage<StoryUser> pageList = this.getBaseMapper().selectPage(page, queryWrapper);
@@ -79,6 +80,7 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
         Page<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
         QueryWrapper<StoryUser> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
+        queryWrapper.lambda().eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getCode());
         queryWrapper.lambda().orderByAsc(StoryUser::getCreateTime);
         IPage<StoryUser> iPage = this.getBaseMapper().selectPage(page, queryWrapper);
         // 查询用户详细信息
@@ -150,13 +152,15 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
             throw new CodeMessageException(MessageCode.SERVICE_USER_NOT_FOUND);
         }
         // 查询事件信息
-        Story story = storyService.getById(request.getStoryId());
+        QueryWrapper<Story> storyQueryWrapper = new QueryWrapper<>();
+        storyQueryWrapper.lambda().eq(Story::getStoryCode, request.getStoryCode());
+        Story story = storyService.getOne(storyQueryWrapper);
         if (story == null) {
             throw new CodeMessageException(MessageCode.STORY_NOT_FOUND);
         }
         // 查询是否在事件中
         QueryWrapper<StoryUser> suCountQueryWrapper = new QueryWrapper<>();
-        suCountQueryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
+        suCountQueryWrapper.lambda().eq(StoryUser::getSuStoryId, story.getStoryId());
         suCountQueryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
         int count = this.count(suCountQueryWrapper);
         if (count > 0) {
@@ -164,12 +168,14 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
         }
         // 加入事件
         StoryUser storyUser = storyUserConverter.joinRequest2Entity(request);
+        storyUser.setSuStoryId(story.getStoryId());
+        storyUser.setSuEngagement(100);
         storyUser.setSuStoryBeginTime(story.getStoryBeginTime());
         storyUser.setSuStatus(StoryUserStatusEnum.WAITING.getCode());
         this.save(storyUser);
         // 查询事件中的所有成员
         QueryWrapper<StoryUser> suQueryWrapper = new QueryWrapper<>();
-        suQueryWrapper.lambda().eq(StoryUser::getSuStoryId, request.getStoryId());
+        suQueryWrapper.lambda().eq(StoryUser::getSuStoryId, story.getStoryId());
         List<StoryUser> list = this.list(suQueryWrapper);
         // 发送消息
         List<StoryMessage> smList = new ArrayList<>();

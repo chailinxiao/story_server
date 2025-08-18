@@ -80,7 +80,7 @@ public class LoginServiceImpl implements ILoginService {
         LoginResponse.Response response = new LoginResponse.Response();
         response.setToken(token);
         response.setUserId(user.getUserId());
-        response.setUser(userConverter.userPo2Response(user));
+        response.setUser(userConverter.entity2DetailResponse(user));
         return ResponseResult.success(response);
     }
 
@@ -150,7 +150,7 @@ public class LoginServiceImpl implements ILoginService {
         LoginResponse.Response response = new LoginResponse.Response();
         response.setToken(token);
         response.setUserId(user.getUserId());
-        response.setUser(userConverter.userPo2Response(user));
+        response.setUser(userConverter.entity2DetailResponse(user));
         return ResponseResult.success(response);
     }
 
@@ -263,7 +263,7 @@ public class LoginServiceImpl implements ILoginService {
         LoginResponse.Response response = new LoginResponse.Response();
         response.setToken(token);
         response.setUserId(user.getUserId());
-        response.setUser(userConverter.userPo2Response(user));
+        response.setUser(userConverter.entity2DetailResponse(user));
         return ResponseResult.success(response);
     }
 

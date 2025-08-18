@@ -11,7 +11,7 @@ public class LoginResponse {
 
         private Long userId;
 
-        private UserResponse user;
+        private UserResponse.DetailResponse user;
 
     }
 
