@@ -75,6 +75,13 @@
 			<version>[7.7.0, 7.7.99]</version>
 		</dependency>
 
+        <!-- jiguang-sdk -->
+        <dependency>
+            <groupId>io.github.jpush</groupId>
+            <artifactId>jiguang-sdk</artifactId>
+            <version>5.2.3</version>
+        </dependency>
+
 		<!-- tools -->
 		<dependency>
 			<groupId>org.apache.commons</groupId>

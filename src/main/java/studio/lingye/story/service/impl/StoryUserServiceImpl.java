@@ -2,6 +2,11 @@ package studio.lingye.story.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.jiguang.sdk.api.PushApi;
+import cn.jiguang.sdk.bean.push.PushSendParam;
+import cn.jiguang.sdk.bean.push.audience.Audience;
+import cn.jiguang.sdk.bean.push.message.custom.CustomMessage;
+import cn.jiguang.sdk.enums.platform.Platform;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -37,6 +42,9 @@ import java.util.stream.Collectors;
  */
 @Service
 public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser> implements IStoryUserService {
+
+    @Autowired
+    private PushApi pushApi;
 
     @Autowired
     private ICategoryService categoryService;
@@ -178,6 +186,8 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
         suQueryWrapper.lambda().eq(StoryUser::getSuStoryId, story.getStoryId());
         List<StoryUser> list = this.list(suQueryWrapper);
         // 发送消息
+        String title = user.getUserName() + " 申请加入 " + story.getStoryName();
+        String content = "";
         List<StoryMessage> smList = new ArrayList<>();
         list.forEach(e -> {
             if (Objects.equals(e.getSuUserId(), request.getUserId())) {
@@ -188,12 +198,13 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
             sm.setSmStoryId(story.getStoryId());
             sm.setSmTargetId(storyUser.getSuId());
             sm.setSmType(StoryMessageTypeEnum.JOIN.getCode());
-            sm.setSmTitle(user.getUserName() + " 申请加入 " + story.getStoryName());
+            sm.setSmTitle(title);
+            sm.setSmContent(content);
             sm.setSmStatus(StoryMessageStatusEnum.UNREAD.getCode());
             sm.setSmProcessStatus(StoryMessageProcessStatusEnum.WAITING.getCode());
             smList.add(sm);
         });
-        storyMessageService.saveBatch(smList);
+        storyMessageService.send(smList);
         return ResponseResult.success();
     }
 

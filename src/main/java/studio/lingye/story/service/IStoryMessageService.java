@@ -7,6 +7,8 @@ import studio.lingye.story.model.request.StoryMessageRequest;
 import studio.lingye.story.model.response.StoryMessageResponse;
 import studio.lingye.story.util.ResponseResult;
 
+import java.util.List;
+
 public interface IStoryMessageService extends IService<StoryMessage> {
 
     /**
@@ -29,4 +31,8 @@ public interface IStoryMessageService extends IService<StoryMessage> {
      * @return
      */
     ResponseResult<Void> readAll(StoryMessageRequest.QueryRequest request);
+
+
+    void send(List<StoryMessage> list);
+
 }

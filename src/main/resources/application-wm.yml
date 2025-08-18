@@ -24,3 +24,7 @@ oss:
     accessKey: Uee2KCSRSfhzkig8PLF9fHGw8p8R5orma3rx86QF
     secretKey: ODmie9A4ujYeaZ49zMPhZkbSLtqlTB-aK9e5-BcT
     bucket: story-lingye
+push:
+  jiguang:
+    appKey: 437006e5fc2ad121760ae730
+    masterSecret: 116c226f0a1ab6acff5e2113
