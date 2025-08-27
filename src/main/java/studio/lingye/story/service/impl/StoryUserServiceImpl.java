@@ -2,14 +2,13 @@ package studio.lingye.story.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.jiguang.sdk.api.PushApi;
-import cn.jiguang.sdk.bean.push.PushSendParam;
-import cn.jiguang.sdk.bean.push.audience.Audience;
-import cn.jiguang.sdk.bean.push.message.custom.CustomMessage;
-import cn.jiguang.sdk.enums.platform.Platform;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.query.MPJQueryWrapper;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -62,6 +61,9 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
     private IStoryFriendService storyFriendService;
 
     @Autowired
+    private IStoryGroupService storyGroupService;
+
+    @Autowired
     private StoryUserConverter storyUserConverter;
 
     @Override
@@ -69,11 +71,21 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
         if (request.getTargetUserId() == null) {
             request.setTargetUserId(request.getUserId());
         }
-        QueryWrapper<StoryUser> queryWrapper = buildQueryWrapper(request);
-        queryWrapper.lambda().eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getCode());
-        queryWrapper.lambda().orderByDesc(StoryUser::getSuStoryBeginTime);
+        MPJLambdaWrapper<StoryUser> mpjLambdaWrapper = new MPJLambdaWrapper<StoryUser>();
+        mpjLambdaWrapper.selectAll(StoryUser.class);
+        mpjLambdaWrapper.leftJoin(StoryGroup.class, StoryGroup::getSgStoryId, StoryUser::getSuStoryId);
+        mpjLambdaWrapper.eq(request.getTargetUserId() != null, StoryUser::getSuUserId, request.getTargetUserId());
+        mpjLambdaWrapper.eq(request.getStoryId() != null, StoryUser::getSuStoryId, request.getStoryId());
+        mpjLambdaWrapper.in(CollUtil.isNotEmpty(request.getRoleTypes()), StoryUser::getSuRole, request.getRoleTypes());
+        if (request.getEngagementStart() != null && request.getEngagementEnd() != null) {
+            mpjLambdaWrapper.between(StoryUser::getSuEngagement, request.getEngagementStart(), request.getEngagementEnd());
+        }
+        mpjLambdaWrapper.eq(request.getGroupId() != null, StoryGroup::getSgGroupId, request.getGroupId());
+        mpjLambdaWrapper.eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getCode());
+        mpjLambdaWrapper.orderByDesc(StoryUser::getSuStoryBeginTime);
+
         IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
-        IPage<StoryUser> pageList = this.getBaseMapper().selectPage(page, queryWrapper);
+        IPage<StoryUser> pageList = this.getBaseMapper().selectPage(page, mpjLambdaWrapper);
         List<StoryUserResponse.DetailStoryResponse> detailStoryResponseList = toDetailStoryResponseList(pageList.getRecords());
         Map<Long, StoryUserResponse.DetailStoryResponse> detailStoryResponseMap = detailStoryResponseList.stream().collect(Collectors.toMap(StoryUserResponse.DetailStoryResponse::getSuId, e -> e));
         IPage<StoryUserResponse.DetailStoryResponse> convert = pageList.convert(e -> {
@@ -150,6 +162,21 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
             story.setStoryCode(code);
         }
         storyService.saveOrUpdate(story);
+
+        // 添加分组
+        QueryWrapper<StoryGroup> storyGroupQueryWrapper = new QueryWrapper<>();
+        storyGroupQueryWrapper.lambda().eq(StoryGroup::getSgStoryId, story.getStoryId());
+        storyGroupService.remove(storyGroupQueryWrapper);
+        if (StrUtil.isNotEmpty(request.getGroupIds())) {
+            List<StoryGroup> storyGroupList = new ArrayList<>();
+            for (String s : request.getGroupIds().split(",")) {
+                StoryGroup storyGroup = new StoryGroup();
+                storyGroup.setSgStoryId(story.getStoryId());
+                storyGroup.setSgGroupId(Long.valueOf(s));
+                storyGroupList.add(storyGroup);
+            }
+            storyGroupService.saveBatch(storyGroupList);
+        }
         return ResponseResult.success();
     }
 

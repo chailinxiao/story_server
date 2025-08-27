@@ -17,17 +17,26 @@ public class StoryUserRequest {
 
     @Data
     @EqualsAndHashCode(callSuper = true)
+    @ApiModel("")
     public static class QueryRequest extends BasePageRequest {
 
+        @ApiModelProperty("ID")
         private Long storyId;
 
+        @ApiModelProperty("ID")
         private Long targetUserId;
 
+        @ApiModelProperty("ID")
         private List<Integer> roleTypes;
 
+        @ApiModelProperty("ID")
         private Integer engagementStart;
 
+        @ApiModelProperty("ID")
         private Integer engagementEnd;
+
+        @ApiModelProperty("分组ID")
+        private Long groupId;
 
     }
 
@@ -56,6 +65,9 @@ public class StoryUserRequest {
 
         @ApiModelProperty("故事开始事件")
         private String storyBeginTimeStr;
+
+        @ApiModelProperty("所属分组")
+        private String groupIds;
     }
 
 

@@ -1,12 +1,7 @@
 package studio.lingye.story.mapper;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.apache.ibatis.annotations.Select;
 import studio.lingye.story.model.po.StoryUser;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import studio.lingye.story.model.po.User;
-
-import java.util.List;
 
 /**
  * <p>
@@ -17,16 +12,5 @@ import java.util.List;
  * @since 2022-03-20
  */
 public interface StoryUserMapper extends BaseMapper<StoryUser> {
-
-    /**
-     * 分页查询故事成员
-     * @param page
-     * @param storyId
-     * @return
-     */
-    @Select(" SELECT u.* " +
-            " FROM story_user su left join user u on su.su_user_id = u.user_id " +
-            " WHERE su.su_story_id = #{storyId} ")
-    IPage<User> pageByStoryId(IPage<User> page, Long storyId);
 
 }

@@ -16,7 +16,7 @@
 	<description>record story of our life</description>
 	<properties>
 		<java.version>8</java.version>
-		<mybatisplus.version>3.2.0</mybatisplus.version>
+		<mybatisplus.version>3.4.0</mybatisplus.version>
 		<org.mapstruct.version>1.2.0.Final</org.mapstruct.version>
 	</properties>
 
@@ -54,6 +54,11 @@
 			<artifactId>mybatis-plus</artifactId>
 			<version>${mybatisplus.version}</version>
 		</dependency>
+        <dependency>
+            <groupId>com.github.yulichang</groupId>
+            <artifactId>mybatis-plus-join</artifactId>
+            <version>1.2.4</version>
+        </dependency>
 
 		<!-- SMS -->
 		<dependency>
