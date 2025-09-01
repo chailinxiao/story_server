@@ -1,5 +1,7 @@
 package studio.lingye.story.model.response;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -10,26 +12,19 @@ import java.util.List;
 public class StoryUserResponse {
 
     @Data
+    @ApiModel(value = "")
     public static class DetailStoryResponse {
 
-        /**
-         * 故事ID
-         */
+        @ApiModelProperty(value = "故事ID")
         private Long suId;
 
-        /**
-         * 用户ID
-         */
+        @ApiModelProperty(value = "用户ID")
         private Long suUserId;
 
-        /**
-         * 用户角色
-         */
+        @ApiModelProperty(value = "用户角色")
         private Integer suRole;
 
-        /**
-         * 用户参与度
-         */
+        @ApiModelProperty(value = "用户参与度")
         private Integer suEngagement;
 
         private Long storyId;
@@ -47,6 +42,10 @@ public class StoryUserResponse {
         private Long storyType;
 
         private String categoryName;
+
+        private Long dressId;
+
+        private String dressImage;
 
         private String storyTypeStr;
 

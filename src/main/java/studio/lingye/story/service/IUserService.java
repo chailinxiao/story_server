@@ -56,5 +56,5 @@ public interface IUserService extends IService<User> {
      * @param baseRequest
      * @return
      */
-    ResponseResult<UserResponse.DashboardResponse> dashboard(BaseRequest baseRequest);
+    ResponseResult<UserResponse.DashboardResponse> dashboard(UserRequest.DashboardRequest baseRequest);
 }

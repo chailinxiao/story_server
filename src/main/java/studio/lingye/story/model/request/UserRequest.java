@@ -1,5 +1,7 @@
 package studio.lingye.story.model.request;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import studio.lingye.story.model.request.base.BasePageRequest;
@@ -43,6 +45,16 @@ public class UserRequest {
         private String password;
 
         private String code;
+
+    }
+
+    @Data
+    @EqualsAndHashCode(callSuper = true)
+    @ApiModel(value = "看板请求")
+    public static class DashboardRequest extends BaseRequest {
+
+        @ApiModelProperty(value = "朋友ID")
+        private String friendIds;
 
     }
 

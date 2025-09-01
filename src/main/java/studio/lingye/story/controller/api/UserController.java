@@ -70,7 +70,7 @@ public class UserController {
      * @return
      */
     @GetMapping("dashboard")
-    public ResponseResult<UserResponse.DashboardResponse> dashboard(BaseRequest baseRequest) {
+    public ResponseResult<UserResponse.DashboardResponse> dashboard(UserRequest.DashboardRequest baseRequest) {
         return userService.dashboard(baseRequest);
     }
 

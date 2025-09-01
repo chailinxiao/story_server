@@ -3,6 +3,7 @@ package studio.lingye.story.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -184,30 +185,31 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     }
 
     @Override
-    public ResponseResult<UserResponse.DashboardResponse> dashboard(BaseRequest request) {
+    public ResponseResult<UserResponse.DashboardResponse> dashboard(UserRequest.DashboardRequest request) {
+        // 要查询的用户列表
+        Set<Long> userIdSet = new HashSet<>();
+        if (StrUtil.isNotEmpty(request.getFriendIds())) {
+            for (String s : request.getFriendIds().split(",")) {
+                userIdSet.add(Long.valueOf(s));
+            }
+        }
+        userIdSet.add(request.getUserId());
+        // 查询共同参与的事件
         QueryWrapper<StoryUser> suQueryWrapper = new QueryWrapper<>();
-        suQueryWrapper.lambda().eq(StoryUser::getSuUserId, request.getUserId());
+        suQueryWrapper.lambda().in(StoryUser::getSuUserId, userIdSet);
         suQueryWrapper.lambda().eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getValue());
+        suQueryWrapper.lambda().groupBy(StoryUser::getSuStoryId);
+        suQueryWrapper.select("su_story_id, count(DISTINCT su_user_id) as su_engagement");
         List<StoryUser> suList = storyUserService.list(suQueryWrapper);
+        List<Long> storyIdList = suList.stream().filter(e -> e.getSuEngagement() == userIdSet.size()).map(StoryUser::getSuStoryId).collect(Collectors.toList());
         int storyCount = 0;
         AtomicReference<Date> startStoryDate = new AtomicReference<>(null);
         AtomicReference<Date> endStoryDate = new AtomicReference<>(null);
         List<UserResponse.DashboardMonthItem> dashboardMonthItemList = new ArrayList<>();
         List<UserResponse.DashboardCategoryItem> dashboardCategoryItemList = new ArrayList<>();
         List<UserResponse.DashboardLabelItem> dashboardLabelItemList = new ArrayList<>();
-        if (CollUtil.isNotEmpty(suList)) {
-            storyCount = suList.size();
-            Set<Long> storyIdList = suList.stream().map(StoryUser::getSuStoryId).collect(Collectors.toSet());
-            // 查询分类
-            QueryWrapper<Category> categoryQueryWrapper = new QueryWrapper<>();
-            categoryQueryWrapper.lambda().eq(Category::getCategoryUserId, request.getUserId());
-            List<Category> categoryList = categoryService.list(categoryQueryWrapper);
-            Map<Long, Category> categoryMap = categoryList.stream().collect(Collectors.toMap(Category::getCategoryId, Function.identity()));
-            // 查询标签
-            QueryWrapper<Label> labelQueryWrapper = new QueryWrapper<>();
-            labelQueryWrapper.lambda().eq(Label::getLabelUserId, request.getUserId());
-            List<Label> labelList = labelService.list(labelQueryWrapper);
-            Map<Long, Label> labelMap = labelList.stream().collect(Collectors.toMap(Label::getLabelId, Function.identity()));
+        if (CollUtil.isNotEmpty(storyIdList)) {
+            storyCount = storyIdList.size();
             // 查询事件
             QueryWrapper<Story> storyQueryWrapper = new QueryWrapper<>();
             storyQueryWrapper.lambda().in(Story::getStoryId, storyIdList);
@@ -235,8 +237,26 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             saQueryWrapper.lambda().in(StoryAlbum::getSaStoryId, storyIdList);
             saQueryWrapper.lambda().groupBy(StoryAlbum::getSaLabel);
             saQueryWrapper.select("sa_label, count(1) as sa_photo_count");
-            List<StoryAlbum> list = storyAlbumService.list(saQueryWrapper);
-
+            List<StoryAlbum> saList = storyAlbumService.list(saQueryWrapper);
+            // 查询用到的分类
+            Set<Long> categoryIdSet = storyList.stream().map(Story::getStoryType).collect(Collectors.toSet());
+            List<Category> categoryList = new ArrayList<>();
+            if (CollUtil.isNotEmpty(categoryIdSet)) {
+                QueryWrapper<Category> categoryQueryWrapper = new QueryWrapper<>();
+                categoryQueryWrapper.lambda().in(Category::getCategoryId, categoryIdSet);
+                categoryList = categoryService.list(categoryQueryWrapper);
+            }
+            Map<Long, Category> categoryMap = categoryList.stream().collect(Collectors.toMap(Category::getCategoryId, Function.identity()));
+            // 查询用到的标签
+            Set<Long> lableIdSet = saList.stream().map(StoryAlbum::getSaLabel).collect(Collectors.toSet());
+            List<Label> labelList = new ArrayList<>();
+            if (CollUtil.isNotEmpty(lableIdSet)) {
+                QueryWrapper<Label> labelQueryWrapper = new QueryWrapper<>();
+                labelQueryWrapper.lambda().in(Label::getLabelId, lableIdSet);
+                labelList = labelService.list(labelQueryWrapper);
+            }
+            Map<Long, Label> labelMap = labelList.stream().collect(Collectors.toMap(Label::getLabelId, Function.identity()));
+            // 组装月视图和分类
             for (Map.Entry<String, Map<Long, AtomicInteger>> entry : monthInfo.entrySet()) {
                 List<UserResponse.DashboardCategoryItem> categoryItemList = new ArrayList<>();
                 for (Map.Entry<Long, AtomicInteger> categoryEntry : entry.getValue().entrySet()) {
@@ -264,7 +284,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
                 }
                 dashboardCategoryItemList.add(dashboardCategoryItem);
             }
-            list.forEach(e -> {
+            saList.forEach(e -> {
                 UserResponse.DashboardLabelItem dashboardLabelItem = new UserResponse.DashboardLabelItem();
                 dashboardLabelItem.setLabelId(e.getSaLabel());
                 dashboardLabelItem.setCount(e.getSaPhotoCount());
@@ -276,7 +296,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             });
         }
         QueryWrapper<StoryFriend> sfQueryWrapper = new QueryWrapper<>();
-        sfQueryWrapper.lambda().eq(StoryFriend::getSfMineId, request.getUserId());
+        sfQueryWrapper.lambda().in(StoryFriend::getSfMineId, request.getUserId());
         sfQueryWrapper.lambda().groupBy(StoryFriend::getSfFriendId);
         sfQueryWrapper.select("sf_friend_id, sum(sf_engagement) as sf_engagement, count(1) as sf_story_id");
         List<StoryFriend> sfList = storyFriendService.list(sfQueryWrapper);

@@ -2,9 +2,10 @@ package studio.lingye.story.model.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import java.time.LocalDateTime;
 import java.util.Date;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import studio.lingye.story.model.po.base.BaseEntity;
@@ -19,57 +20,41 @@ import studio.lingye.story.model.po.base.BaseEntity;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "事件")
 public class Story extends BaseEntity {
 
-    /**
-     * 故事ID
-     */
     @TableId(value = "story_id", type = IdType.AUTO)
+    @ApiModelProperty(value = "故事ID")
     private Long storyId;
 
-    /**
-     * 管理员ID
-     */
+    @ApiModelProperty(value = "管理员ID")
     private Long storyAdminId;
 
-    /**
-     * 故事要求码
-     */
+    @ApiModelProperty(value = "故事邀请码")
     private String storyCode;
 
-    /**
-     * 故事封面
-     */
+    @ApiModelProperty(value = "故事封面")
     private String storyCover;
 
-    /**
-     * 故事名称
-     */
+    @ApiModelProperty(value = "故事名称")
     private String storyName;
 
-    /**
-     * 故事描述
-     */
+    @ApiModelProperty(value = "故事描述")
     private String storyDesc;
 
-    /**
-     * 故事标签名称
-     */
+    @ApiModelProperty(value = "故事地点")
     private String storyLocation;
 
-    /**
-     * 故事类型
-     */
+    @ApiModelProperty(value = "故事类型")
     private Long storyType;
 
-    /**
-     * 故事是否只读
-     */
+    @ApiModelProperty(value = "故事是否只读")
     private Integer storyReadonly;
 
-    /**
-     * 故事开始事件
-     */
+    @ApiModelProperty(value = "故事贴纸ID")
+    private Long dressId;
+
+    @ApiModelProperty(value = "故事开始事件")
     private Date storyBeginTime;
 
 }

@@ -66,6 +66,9 @@ public class StoryUserRequest {
         @ApiModelProperty("故事开始事件")
         private String storyBeginTimeStr;
 
+        @ApiModelProperty("贴纸")
+        private Long dressId;
+
         @ApiModelProperty("所属分组")
         private String groupIds;
     }

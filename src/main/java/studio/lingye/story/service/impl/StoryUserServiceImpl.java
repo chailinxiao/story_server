@@ -43,10 +43,10 @@ import java.util.stream.Collectors;
 public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser> implements IStoryUserService {
 
     @Autowired
-    private PushApi pushApi;
+    private ICategoryService categoryService;
 
     @Autowired
-    private ICategoryService categoryService;
+    private IDressService dressService;
 
     @Autowired
     private IStoryService storyService;
@@ -144,8 +144,10 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
     @Override
     public ResponseResult<Void> saveStory(StoryUserRequest.SaveRequest request) {
         Story story = storyUserConverter.saveRequest2Entity(request);
-        Date storyBeginTime = DateUtil.parseDate(request.getStoryBeginTimeStr());
-        story.setStoryBeginTime(storyBeginTime);
+        if (StrUtil.isNotEmpty(request.getStoryBeginTimeStr())) {
+            Date storyBeginTime = DateUtil.parseDate(request.getStoryBeginTimeStr());
+            story.setStoryBeginTime(storyBeginTime);
+        }
         if (story.getStoryId() == null) {
             story.setStoryAdminId(request.getUserId());
             storyService.save(story);
@@ -271,6 +273,13 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
         storyQueryWrapper.lambda().in(Story::getStoryId, storyIdList);
         List<Story> storyList = storyService.list(storyQueryWrapper);
         Map<Long, Story> storyMap = storyList.stream().collect(Collectors.toMap(Story::getStoryId, Function.identity()));
+        // 查询贴纸
+        Set<Long> dressIdSet = storyList.stream().map(Story::getDressId).collect(Collectors.toSet());
+        QueryWrapper<Dress> dressQueryWrapper = new QueryWrapper<>();
+        dressQueryWrapper.lambda().in(Dress::getDressId, dressIdSet);
+        List<Dress> dressList = dressService.list(dressQueryWrapper);
+        Map<Long, Dress> dressMap = dressList.stream().collect(Collectors.toMap(Dress::getDressId, Function.identity()));
+
         // 查询分类
         Set<Long> categoryIdSet = storyList.stream().map(Story::getStoryType).collect(Collectors.toSet());
         QueryWrapper<Category> categoryQueryWrapper = new QueryWrapper<>();
@@ -286,6 +295,10 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
             Category category = categoryMap.get(story.getStoryType());
             if (category != null) {
                 detailStoryResponse.setCategoryName(category.getCategoryName());
+            }
+            Dress dress = dressMap.get(story.getDressId());
+            if (dress != null) {
+                detailStoryResponse.setDressImage(dress.getDressImage());
             }
             retList.add(detailStoryResponse);
         });
