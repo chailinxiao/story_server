@@ -1,34 +1,30 @@
 package studio.lingye.story.model.response;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 public class LabelResponse {
 
     @Data
+    @ApiModel("")
     public static class DetailResponse {
 
-        /**
-         * ID
-         */
-        @TableId(type = IdType.AUTO)
+        @ApiModelProperty("ID")
         private Long labelId;
 
-        /**
-         * 用户密码
-         */
+        @ApiModelProperty("标签名称")
         private String labelName;
 
-        /**
-         * 用户昵称
-         */
+        @ApiModelProperty("标签图片")
         private String labelCover;
 
-        /**
-         * 用户性别 0-报名 1-男 2-女
-         */
+        @ApiModelProperty("标签描述")
         private String labelDesc;
+
+        @ApiModelProperty("标签数量")
+        private Integer labelCount;
+
     }
 
 }

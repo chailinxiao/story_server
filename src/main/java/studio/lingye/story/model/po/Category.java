@@ -2,33 +2,31 @@ package studio.lingye.story.model.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import studio.lingye.story.model.po.base.BaseEntity;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
+@ApiModel("分类")
 public class Category extends BaseEntity {
 
-    /**
-     * ID
-     */
     @TableId(type = IdType.AUTO)
+    @ApiModelProperty("ID")
     private Long categoryId;
 
-    /**
-     * 用户昵称
-     */
-    private Long categoryUserId;
+    @ApiModelProperty("父ID")
+    private Long categoryParentId;
 
-    /**
-     * 用户密码
-     */
+    @ApiModelProperty("类型")
+    private Integer categoryType;
+
+    @ApiModelProperty("名字")
     private String categoryName;
 
-    /**
-     * 用户性别 0-报名 1-男 2-女
-     */
+    @ApiModelProperty("数量")
     private Integer categoryCount;
 
 }

@@ -56,6 +56,11 @@ public class StoryUserController {
         return storyUserService.saveStory(request);
     }
 
+    @PostMapping("setGroup")
+    public ResponseResult<Void> setGroup(StoryUserRequest.SaveRequest request) {
+        return storyUserService.setGroup(request);
+    }
+
     /**
      * 加入故事
      * @param request

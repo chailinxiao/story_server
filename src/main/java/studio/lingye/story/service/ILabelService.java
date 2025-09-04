@@ -16,17 +16,4 @@ public interface ILabelService extends IService<Label> {
      */
     ResponseResult<IPage<LabelResponse.DetailResponse>> pageList(LabelRequest.QueryRequest request);
 
-    /**
-     * 保存事件行程
-     * @param saveRequest
-     * @return
-     */
-    ResponseResult<Void> saveLabel(LabelRequest.SaveRequest saveRequest);
-
-    /**
-     * 删除
-     * @param queryRequest
-     * @return
-     */
-    ResponseResult<Void> removeLabel(LabelRequest.QueryRequest queryRequest);
 }

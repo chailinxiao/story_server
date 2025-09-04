@@ -17,6 +17,9 @@ public class StoryGroup extends BaseEntity {
     @ApiModelProperty("ID")
     private Long sgId;
 
+    @ApiModelProperty("用户ID")
+    private Long sgUserId;
+
     @ApiModelProperty("故事ID")
     private Long sgStoryId;
 

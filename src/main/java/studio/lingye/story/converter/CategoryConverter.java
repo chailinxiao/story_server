@@ -11,5 +11,4 @@ public interface CategoryConverter {
 
     CategoryResponse.DetailResponse entity2DetailResponse(Category category);
 
-    Category saveRequest2Entity(CategoryRequest.SaveRequest saveRequest);
 }

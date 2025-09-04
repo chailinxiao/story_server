@@ -25,21 +25,4 @@ public class LabelController {
         return labelService.pageList(request);
     }
 
-    /**
-     * 保存事件行程
-     * @param request
-     * @return
-     */
-    @PostMapping("save")
-    public ResponseResult<Void> save(LabelRequest.SaveRequest request) {
-        return labelService.saveLabel(request);
-    }
-
-    /**
-     * 删除事件行程
-     */
-    @DeleteMapping("remove")
-    public ResponseResult<Void> remove(LabelRequest.QueryRequest request) {
-        return labelService.removeLabel(request);
-    }
 }

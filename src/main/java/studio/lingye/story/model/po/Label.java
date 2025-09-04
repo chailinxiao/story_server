@@ -2,6 +2,8 @@ package studio.lingye.story.model.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import studio.lingye.story.model.po.base.BaseEntity;
@@ -10,34 +12,23 @@ import java.util.Date;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
+@ApiModel("标签")
 public class Label extends BaseEntity {
 
-    /**
-     * ID
-     */
     @TableId(type = IdType.AUTO)
+    @ApiModelProperty("ID")
     private Long labelId;
 
-    private Long labelUserId;
-
-    /**
-     * 用户密码
-     */
+    @ApiModelProperty("标签名称")
     private String labelName;
 
-    /**
-     * 用户昵称
-     */
+    @ApiModelProperty("标签图片")
     private String labelCover;
 
-    /**
-     * 用户性别 0-报名 1-男 2-女
-     */
+    @ApiModelProperty("标签描述")
     private String labelDesc;
 
-    /**
-     * 用户性别 0-报名 1-男 2-女
-     */
+    @ApiModelProperty("标签数量")
     private Integer labelCount;
 
 }

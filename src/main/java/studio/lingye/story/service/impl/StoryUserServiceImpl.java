@@ -71,21 +71,28 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
         if (request.getTargetUserId() == null) {
             request.setTargetUserId(request.getUserId());
         }
-        MPJLambdaWrapper<StoryUser> mpjLambdaWrapper = new MPJLambdaWrapper<StoryUser>();
-        mpjLambdaWrapper.selectAll(StoryUser.class);
-        mpjLambdaWrapper.leftJoin(StoryGroup.class, StoryGroup::getSgStoryId, StoryUser::getSuStoryId);
-        mpjLambdaWrapper.eq(request.getTargetUserId() != null, StoryUser::getSuUserId, request.getTargetUserId());
-        mpjLambdaWrapper.eq(request.getStoryId() != null, StoryUser::getSuStoryId, request.getStoryId());
-        mpjLambdaWrapper.in(CollUtil.isNotEmpty(request.getRoleTypes()), StoryUser::getSuRole, request.getRoleTypes());
-        if (request.getEngagementStart() != null && request.getEngagementEnd() != null) {
-            mpjLambdaWrapper.between(StoryUser::getSuEngagement, request.getEngagementStart(), request.getEngagementEnd());
-        }
-        mpjLambdaWrapper.eq(request.getGroupId() != null, StoryGroup::getSgGroupId, request.getGroupId());
-        mpjLambdaWrapper.eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getCode());
-        mpjLambdaWrapper.orderByDesc(StoryUser::getSuStoryBeginTime);
-
         IPage<StoryUser> page = new Page<>(request.getPageNum(), request.getPageSize());
-        IPage<StoryUser> pageList = this.getBaseMapper().selectPage(page, mpjLambdaWrapper);
+        IPage<StoryUser> pageList;
+        if (request.getGroupId() != null) {
+            MPJLambdaWrapper<StoryUser> mpjLambdaWrapper = new MPJLambdaWrapper<StoryUser>();
+            mpjLambdaWrapper.selectAll(StoryUser.class);
+            mpjLambdaWrapper.rightJoin(StoryGroup.class, on -> on.eq(StoryGroup::getSgStoryId, StoryUser::getSuStoryId).eq(StoryGroup::getSgUserId, StoryUser::getSuUserId));
+            mpjLambdaWrapper.eq(request.getTargetUserId() != null, StoryUser::getSuUserId, request.getTargetUserId());
+            mpjLambdaWrapper.eq(request.getStoryId() != null, StoryUser::getSuStoryId, request.getStoryId());
+            mpjLambdaWrapper.eq(request.getGroupId() != null, StoryGroup::getSgGroupId, request.getGroupId());
+            mpjLambdaWrapper.in(CollUtil.isNotEmpty(request.getRoleTypes()), StoryUser::getSuRole, request.getRoleTypes());
+            if (request.getEngagementStart() != null && request.getEngagementEnd() != null) {
+                mpjLambdaWrapper.between(StoryUser::getSuEngagement, request.getEngagementStart(), request.getEngagementEnd());
+            }
+            mpjLambdaWrapper.eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getCode());
+            mpjLambdaWrapper.orderByDesc(StoryUser::getSuStoryBeginTime);
+            pageList = this.getBaseMapper().selectPage(page, mpjLambdaWrapper);
+        } else {
+            QueryWrapper<StoryUser> storyUserQueryWrapper = buildQueryWrapper(request);
+            storyUserQueryWrapper.lambda().eq(StoryUser::getSuStatus, StoryUserStatusEnum.PASS.getCode());
+            storyUserQueryWrapper.lambda().orderByDesc(StoryUser::getSuStoryBeginTime);
+            pageList = this.getBaseMapper().selectPage(page, storyUserQueryWrapper);
+        }
         List<StoryUserResponse.DetailStoryResponse> detailStoryResponseList = toDetailStoryResponseList(pageList.getRecords());
         Map<Long, StoryUserResponse.DetailStoryResponse> detailStoryResponseMap = detailStoryResponseList.stream().collect(Collectors.toMap(StoryUserResponse.DetailStoryResponse::getSuId, e -> e));
         IPage<StoryUserResponse.DetailStoryResponse> convert = pageList.convert(e -> {
@@ -165,14 +172,26 @@ public class StoryUserServiceImpl extends ServiceImpl<StoryUserMapper, StoryUser
         }
         storyService.saveOrUpdate(story);
 
+
+        return ResponseResult.success();
+    }
+
+    @Override
+    public ResponseResult<Void> setGroup(StoryUserRequest.SaveRequest request) {
+        Story story = storyService.getById(request.getStoryId());
+        if (story == null) {
+            throw new CodeMessageException(MessageCode.STORY_NOT_FOUND);
+        }
         // 添加分组
         QueryWrapper<StoryGroup> storyGroupQueryWrapper = new QueryWrapper<>();
+        storyGroupQueryWrapper.lambda().eq(StoryGroup::getSgUserId, request.getUserId());
         storyGroupQueryWrapper.lambda().eq(StoryGroup::getSgStoryId, story.getStoryId());
         storyGroupService.remove(storyGroupQueryWrapper);
         if (StrUtil.isNotEmpty(request.getGroupIds())) {
             List<StoryGroup> storyGroupList = new ArrayList<>();
             for (String s : request.getGroupIds().split(",")) {
                 StoryGroup storyGroup = new StoryGroup();
+                storyGroup.setSgUserId(request.getUserId());
                 storyGroup.setSgStoryId(story.getStoryId());
                 storyGroup.setSgGroupId(Long.valueOf(s));
                 storyGroupList.add(storyGroup);

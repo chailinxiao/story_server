@@ -47,6 +47,13 @@ public interface IStoryUserService extends IService<StoryUser> {
     ResponseResult<Void> saveStory(StoryUserRequest.SaveRequest request);
 
     /**
+     * 保存
+     * @param request
+     * @return
+     */
+    ResponseResult<Void> setGroup(StoryUserRequest.SaveRequest request);
+
+    /**
      * 加入事件
      * @param request
      * @return

@@ -1,30 +1,39 @@
 package studio.lingye.story.model.response;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CategoryResponse {
 
     @Data
+    @ApiModel("详情")
     public static class DetailResponse {
-        /**
-         * ID
-         */
+
+        @ApiModelProperty("ID")
         private Long categoryId;
 
-        /**
-         * 用户昵称
-         */
-        private Long categoryUserId;
+        @ApiModelProperty("父ID")
+        private Long categoryParentId;
 
-        /**
-         * 用户密码
-         */
+        @ApiModelProperty("类型")
+        private Integer categoryType;
+
+        @ApiModelProperty("名字")
         private String categoryName;
 
-        /**
-         * 用户性别 0-报名 1-男 2-女
-         */
+        @ApiModelProperty("数量")
         private Integer categoryCount;
+
+        @ApiModelProperty(value = "装扮列表")
+        private List<DressResponse.DetailResponse> dressList = new ArrayList<>();
+
+        @ApiModelProperty("子列表")
+        private List<DetailResponse> children = new ArrayList<>();
+
     }
 
 }
